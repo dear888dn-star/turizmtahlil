@@ -21,6 +21,7 @@ import * as practice from "./pages/practice.js";
 import * as lab from "./pages/lab.js";
 import * as updates from "./pages/updates.js";
 import * as qr from "./pages/qr.js";
+import * as finalbank from "./pages/finalbank.js";
 
 const routes = [
   [/^\/?$/, home.render],
@@ -47,6 +48,7 @@ const routes = [
   [/^\/live\/host\/(\d{6})$/, live.renderHost, { teacher: true }],
   [/^\/cert\/([\w-]+)$/, cert.render],
   [/^\/qr$/, qr.render],
+  [/^\/bank$/, finalbank.render],
 ];
 
 const NAV = [
@@ -56,6 +58,7 @@ const NAV = [
   ["#/trainer", "Trenajyor", "🎙️"],
   ["#/media", "Mediateka", "🎬"],
   ["#/self-study", "Mustaqil ta'lim", "🧩"],
+  ["#/bank", "Savollar banki", "🗂️"],
   ["#/updates", "Dolzarb", "🔄"],
 ];
 

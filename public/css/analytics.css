@@ -170,3 +170,17 @@ body.qr-mode { background: #fff; }
 .sample p { margin: 6px 0; }
 .variant-label { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 99px; background: var(--primary); color: var(--primary-ink); font-size: 0.8rem; font-weight: 700; }
 @media (max-width: 600px) { .variant-card { flex-direction: column; } }
+
+/* Savollar banki */
+.bank-item { padding: 14px 16px; }
+.bank-meta { gap: 6px; align-items: center; }
+.bank-num { color: var(--primary); }
+.bank-q { margin: 8px 0 4px; font-weight: 500; line-height: 1.5; }
+.bank-details { margin: 4px 0; padding-left: 20px; color: var(--muted); }
+.bank-options { margin: 6px 0 0; padding-left: 24px; }
+.bank-options li { margin: 2px 0; }
+.bank-correct { color: var(--success, #15803d); font-weight: 600; }
+.bank-answer { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 0.92rem; }
+@media print {
+  .bank-item { break-inside: avoid; box-shadow: none; }
+}
