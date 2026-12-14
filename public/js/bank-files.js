@@ -96,7 +96,7 @@ export async function bankFilesView(el) {
   };
   const finalBox = h("div", { class: "card stack" },
     h("h3", {}, `🎯 Yakuniy nazorat — ${FINAL_TEST.length} ta test`),
-    h("p", { class: "muted small" }, `Savollar bankidagi test shaklidagi savollardan tanlangan: barcha ma'ruza testlari va qo'shimcha testlar, formula, atama va hisob-kitob savollari. 18 mavzu bo'yicha teng (27–28 tadan), takrorlanmaydi; to'g'ri javoblar: ${[0, 1, 2, 3].map((i) => `${L[i]} — ${FINAL_TEST.filter((x) => x.correct === i).length}`).join(", ")}.`),
+    h("p", { class: "muted small" }, `Faqat savollar bankidagi testlardan tanlangan: ma'ruza testlari, nazariy (qo'shimcha) testlar va atama savollari (har atamadan bittasi). Ko'p bosqichli hisob-kitob va «masalada qaysi formula» savollari kiritilmagan; raqamli savollar faqat bir amalli, kalkulyatorsiz yechiladigan. 18 mavzu bo'yicha teng (27–28 tadan), takrorlanmaydi; to'g'ri javoblar: ${[0, 1, 2, 3].map((i) => `${L[i]} — ${FINAL_TEST.filter((x) => x.correct === i).length}`).join(", ")}.`),
     h("div", { class: "row wrap" },
       h("button", { class: "btn", onclick: () => exportFinalWord(false) }, "⬇ Word: testlar (javobsiz)"),
       h("button", { class: "btn ghost", onclick: () => exportFinalWord(true) }, "⬇ Word: javoblar kaliti bilan"),

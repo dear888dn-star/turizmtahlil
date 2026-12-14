@@ -1595,7 +1595,7 @@ function describeError(err) {
 
 // Platforma versiyasi — /api/health da ko'rinadi: saytga qaysi versiya chiqqanini tekshirish uchun.
 // Har bir muhim yangilanishda sanani va qisqa nomni yangilang.
-export const APP_VERSION = "2026-12-14d · fayllar panelda, bankda faqat savollar, yakuniy test 500, yozma savollar, savollar banki himoyasi, mustaqil ish koeffitsientlari, zaxira nusxa, Live savollar banki, variantlar, baholar jurnali, PDF";
+export const APP_VERSION = "2026-12-14e · yakuniy test qayta ko'rildi, fayllar panelda, bankda faqat savollar, yakuniy test 500, yozma savollar, savollar banki himoyasi, mustaqil ish koeffitsientlari, zaxira nusxa, Live savollar banki, variantlar, baholar jurnali, PDF";
 
 async function health() {
   const checks = { version: APP_VERSION, blobs: "tekshirilmoqda", jwtSecret: process.env.JWT_SECRET ? "o'rnatilgan" : "avtomatik (omborda)", teacherCode: process.env.TEACHER_CODE ? "o'rnatilgan" : "o'rnatilmagan", ai: provider() ? `${provider()} (${modelName()})` : "demo-rejim", node: process.version, platform: process.env.CF_PAGES ? "Cloudflare" : "Netlify / Node" };

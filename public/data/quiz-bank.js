@@ -7,6 +7,7 @@
 //   4) formula savollari;
 //   5) qo'shimcha nazariy savollar (EXTRA, pastda).
 import { practiceFor, fmt } from "./practice-variants.js";
+import { EXTRA2 } from "./quiz-extra.js";
 
 const Q = (q, options, c) => ({ q, options, c });
 
@@ -251,6 +252,13 @@ export function buildBank({ num, quiz, glossary, practice }, ctx) {
   const bank = [
     ...quiz.map((q) => ({ q: q.q, options: q.options, correct: q.correct, kind: "test" })),
     ...(EXTRA[num] || []).map((q) => ({ q: q.q, options: q.options, correct: q.c, kind: "extra" })),
+    // Yakuniy nazorat uchun qo'shimcha nazariy testlar: to'g'ri javob o'rni deterministik aralashtiriladi
+    ...(EXTRA2[num] || []).map((q, i) => {
+      const target = (i * 3 + num) % 4;
+      const options = [...q.options];
+      [options[target], options[q.c]] = [options[q.c], options[target]];
+      return { q: q.q, options, correct: target, kind: "extra" };
+    }),
     ...glossaryQuestions(glossary, ctx.allGlossary).map((q) => ({ q: q.q, options: q.options, correct: q.c, kind: q.kind })),
     ...(practice ? formulaQuestions(practice.tasks, ctx.allFormulas) : []).map((q) => ({ q: q.q, options: q.options, correct: q.c, kind: q.kind })),
     ...(practice ? calcQuestions(num) : []).map((q) => ({ q: q.q, options: q.options, correct: q.c, kind: q.kind })),
