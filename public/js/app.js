@@ -48,7 +48,7 @@ const routes = [
   [/^\/live\/host\/(\d{6})$/, live.renderHost, { teacher: true }],
   [/^\/cert\/([\w-]+)$/, cert.render],
   [/^\/qr$/, qr.render],
-  [/^\/bank$/, finalbank.render],
+  [/^\/bank$/, finalbank.render, { auth: true }],
 ];
 
 const NAV = [

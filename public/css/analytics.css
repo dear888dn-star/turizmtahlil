@@ -184,3 +184,12 @@ body.qr-mode { background: #fff; }
 @media print {
   .bank-item { break-inside: avoid; box-shadow: none; }
 }
+/* Savollar banki himoyasi (talaba uchun) */
+body.bank-protected #main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.bank-watermark { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; display: flex; flex-wrap: wrap; gap: 70px 90px; padding: 40px; transform: rotate(-24deg) scale(1.4); opacity: 0.09; font-weight: 700; font-size: 1rem; color: var(--text, #0f172a); }
+.bank-shield { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; text-align: center; background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 1.3rem; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); cursor: pointer; padding: 16px; }
+.bank-shield[hidden] { display: none; }
+@media print {
+  body.bank-protected * { visibility: hidden !important; }
+  body.bank-protected::after { content: "Savollar banki chop etish uchun emas"; visibility: visible; position: fixed; top: 40%; left: 0; right: 0; text-align: center; font-size: 24pt; }
+}
