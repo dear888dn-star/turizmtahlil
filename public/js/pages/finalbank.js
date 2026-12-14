@@ -3,7 +3,7 @@
 // Javoblar, 500 talik yakuniy test va yuklab olish faqat o'qituvchiga ko'rinadi.
 // Talaba uchun: faqat platformada ko'rish — nusxa olish, belgilash, chop etish, saqlash bloklanadi, suv belgisi qo'yiladi.
 import { h, mount, downloadFile } from "../ui.js";
-import { session } from "../api.js";
+import { session, api } from "../api.js";
 import { TOPICS } from "../../data/topics.js";
 import { FINAL_BANK, BANK_TYPES, FINAL_TEST, isTest } from "../../data/final-bank.js";
 import { toCSV } from "../stats.js";
@@ -110,7 +110,9 @@ function protect(el) {
 }
 
 export async function render(el) {
-  const teacher = session.user?.role === "teacher";
+  // Rol brauzerdagi saqlangan ma'lumotdan emas, server orqali tekshiriladi (talaba localStorage'ni o'zgartirib, Word/Excel tugmalarini ocholmasin)
+  const me = await api.get("me").catch(() => null);
+  const teacher = me?.role === "teacher";
   const f = { topic: 0, types: new Set(BANK_TYPES.map((t) => t.key)), q: "", answers: teacher, shown: PAGE, final: false };
   const list = h("div", { class: "stack" });
   const info = h("p", { class: "muted small" });
@@ -125,7 +127,7 @@ export async function render(el) {
     if (reset) f.shown = PAGE;
     const base = FINAL_BANK.filter((x) => !f.topic || x.topic === f.topic);
     chips.replaceChildren(...(f.final ? [] : BANK_TYPES.map((t) => h("button", { class: `chip ${f.types.has(t.key) ? "chip-active" : ""}`, title: t.desc, onclick: () => (f.types.has(t.key) ? f.types.delete(t.key) : f.types.add(t.key), draw()) }, `${t.icon} ${t.label} (${base.filter((x) => x.type === t.key).length})`))));
-    finalBox.hidden = !f.final;
+    if (finalBox) finalBox.style.display = f.final ? "" : "none";
     const items = filtered();
     const tests = items.filter(isTest).length;
     info.textContent = `Tanlangan: ${items.length} ta (shundan test shaklida — ${tests} ta, ochiq savol va topshiriqlar — ${items.length - tests} ta)`;
@@ -134,7 +136,7 @@ export async function render(el) {
     more.textContent = `Yana ko'rsatish (${Math.min(PAGE, items.length - f.shown)} ta, jami ${items.length})`;
   };
 
-  const finalBox = h("div", { class: "card stack", hidden: true },
+  const finalBox = !teacher ? null : h("div", { class: "card stack", style: "display:none" },
     h("h3", {}, `🎯 Yakuniy nazorat — ${FINAL_TEST.length} ta test`),
     h("p", { class: "muted small" }, `Savollar bankidagi test shaklidagi savollardan tanlangan: barcha ma'ruza testlari va qo'shimcha testlar, formula, atama va hisob-kitob savollari. 18 mavzu bo'yicha teng taqsimlangan (27–28 tadan), takrorlanmaydi; to'g'ri javoblar A/B/C/D bo'yicha teng taqsimlangan (${[0, 1, 2, 3].map((i) => `${L[i]} — ${FINAL_TEST.filter((x) => x.correct === i).length}`).join(", ")}).`),
     h("div", { class: "row wrap" },
