@@ -67,48 +67,54 @@ export const FINAL_BANK = build();
 export const isTest = (x) => Array.isArray(x.options) && Number.isInteger(x.correct);
 
 // ---------- Yakuniy nazorat: 500 ta test ----------
-// Tanlash tartibi: 1) ma'ruza testlari, qo'shimcha testlar va formula savollari — hammasi;
-// 2) qolgan o'rinlar mavzular bo'yicha navbatma-navbat to'ldiriladi: hisob-kitob (har ko'rsatkichdan bittadan) →
-// atama ta'rifi («… — bu…») → ta'rifdan atamani topish → qolgan hisob-kitob variantlari.
-// To'g'ri javob o'rni A/B/C/D bo'yicha teng taqsimlanadi («barcha javoblar» kabi variantli savollardan tashqari).
+// Faqat savollar bankidagi test shaklidagi savollardan tanlanadi (scripts/check-final-test.mjs tekshiradi).
+// Kiritilmaydi: amaliy masalalardan olingan ko'p bosqichli hisob-kitob savollari (kalkulyatorsiz yechib bo'lmaydi),
+// «… masalasida qaysi formula» savollari (masala matnisiz mantiqsiz) va quyidagi ro'yxatdagi savollar.
+// Atama savollari: har bir atamadan bittasi («atama → ta'rif» va «ta'rif → atama» navbatma-navbat).
+// To'g'ri javob o'rni A/B/C/D bo'yicha teng taqsimlanadi («hammasi», «barcha» kabi variantli savollardan tashqari).
 export const FINAL_TEST_SIZE = 500;
 const KEEP_ORDER = /barcha|hammasi|yuqoridagi|hech biri|to'g'ri javob yo'q|a va b|b va c/i;
+export const FINAL_EXCLUDE = new Set([
+  // kitob tuzilishi / muallif fikri haqidagi savollar — bilimni tekshirmaydi
+  "Kitob muallifi auditorlarning tahlilni bilish darajasi haqida nima deydi?",
+  "Kitobdagi XVII bob paragraflari amalda qaysi mavzuni yoritadi?",
+  // kalkulyatorsiz yechib bo'lmaydigan, yaqin variantli hisob-kitob
+  "Uzoq muddatli 2 600, qisqa muddatli 1 500, kreditorlik 1 300. Uzoq muddatli ulushi?",
+  "Jami majburiyat 5 200, uzoq muddatli 2 700, aylanma aktivlar 6 000. Aylanma aktivlardagi tashqi mablag' ulushi?",
+  // tez o'zgaradigan ko'rsatkich (muayyan oydagi stavka)
+  "Markaziy bankning asosiy stavkasi 2026-yil sentyabrida qancha edi?",
+]);
+const SKIP_SUB = new Set(["Hisob-kitob", "Formula"]);
 
 function selectTests(size) {
-  const tests = FINAL_BANK.filter(isTest);
+  const tests = FINAL_BANK.filter((x) => isTest(x) && !SKIP_SUB.has(x.sub) && !FINAL_EXCLUDE.has(x.q));
   const topics = [...new Set(tests.map((x) => x.topic))];
-  const prio = (x) => {
-    if (x.type === "test" || x.sub === "Qo'shimcha test" || x.sub === "Formula") return 0;
-    if (x.sub === "Hisob-kitob") return 1;
-    if (x.sub === "Atama (glossariy)") return /— bu…$/.test(x.q) ? 2 : 3;
-    return 4;
-  };
-  const picked = tests.filter((x) => prio(x) === 0);
-  // Hisob-kitob: bir mavzudagi bir xil ko'rsatkich (variantlari) — birinchisi 1-navbatda, qolganlari oxirida
-  const seenCalc = new Set();
-  const queues = new Map(topics.map((t) => [t, []]));
-  for (const x of tests) {
-    if (prio(x) === 0) continue;
-    let p = prio(x);
-    if (p === 1) {
-      const key = `${x.topic}|${(x.q.match(/«([^»]+)» nechaga teng\?$/) || [])[1]}`;
-      if (seenCalc.has(key)) p = 4;
-      else seenCalc.add(key);
-    }
-    queues.get(x.topic).push([p, x]);
+  // Atama savollari: atama kaliti bo'yicha juftlash, navbatma-navbat yo'nalish tanlash
+  const termOf = (x) => (/— bu…$/.test(x.q) ? x.q.match(/^«(.+)» — bu…$/)?.[1] : x.options[x.correct]);
+  const prio = new Map();
+  for (const t of topics) {
+    const gl = tests.filter((x) => x.topic === t && x.sub === "Atama (glossariy)");
+    const terms = [...new Set(gl.map(termOf))];
+    terms.forEach((term, i) => {
+      const pair = gl.filter((x) => termOf(x) === term);
+      const want = i % 2 === 0 ? (x) => /— bu…$/.test(x.q) : (x) => !/— bu…$/.test(x.q);
+      const first = pair.find(want) || pair[0];
+      for (const x of pair) prio.set(x.id, x === first ? 1 : 2);
+    });
   }
-  for (const q of queues.values()) q.sort((a, b) => a[0] - b[0]);
-  // Mavzular bo'yicha muvozanat: har qadamda eng kam savoli bor mavzuga navbat
+  const p = (x) => (x.type === "test" || x.sub === "Qo'shimcha test" ? 0 : prio.get(x.id) ?? 3);
+  const picked = tests.filter((x) => p(x) === 0);
+  // Bir atamaning ikkinchi yo'nalishi (p = 2) olinmaydi — bitta atama testda bir marta
+  const queues = new Map(topics.map((t) => [t, tests.filter((x) => x.topic === t && (p(x) === 1 || p(x) === 3)).sort((a, b) => p(a) - p(b))]));
   const count = new Map(topics.map((t) => [t, picked.filter((x) => x.topic === t).length]));
   while (picked.length < size) {
     const t = topics.filter((t) => queues.get(t).length).sort((a, b) => count.get(a) - count.get(b) || a - b)[0];
     if (t === undefined) break;
-    picked.push(queues.get(t).shift()[1]);
+    picked.push(queues.get(t).shift());
     count.set(t, count.get(t) + 1);
   }
-  const order = new Map(tests.map((x, i) => [x.id, i]));
+  const order = new Map(FINAL_BANK.map((x, i) => [x.id, i]));
   picked.sort((a, b) => a.topic - b.topic || order.get(a.id) - order.get(b.id));
-  // To'g'ri javob o'rnini aylantirib taqsimlash
   return picked.map((x, i) => {
     const target = (i * 7 + x.topic) % 4;
     if (KEEP_ORDER.test(x.options.join(" ")) || x.correct === target) return { ...x, n: i + 1 };
