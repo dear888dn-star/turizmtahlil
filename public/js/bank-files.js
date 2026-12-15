@@ -6,7 +6,7 @@ import { TOPICS, COURSE } from "../data/topics.js";
 import { FINAL_BANK, BANK_TYPES, FINAL_TEST, isTest } from "../data/final-bank.js";
 import { toCSV } from "./stats.js";
 import { buildTickets } from "../data/tickets.js";
-import { downloadExamSheets } from "./exam-sheets.js";
+import { downloadExamSheets, downloadTicketsPdf } from "./exam-sheets.js";
 
 const L = "ABCD";
 const PAGE = 50;
@@ -171,7 +171,20 @@ export async function bankFilesView(el) {
         h("label", { class: "field" }, h("span", {}, "Qaysi mavzugacha"), h("select", { onchange: (e) => ((f.maxTopic = Number(e.target.value)), draw()) },
           TOPICS.filter((t) => t.num >= 3).map((t) => h("option", { value: String(t.num), selected: t.num === f.maxTopic }, `1–${t.num}-mavzular`))))),
       ticketInfo,
-      h("div", { class: "row wrap" }, h("button", { class: "btn ghost", onclick: () => exportTicketsWord(f.maxTopic, f.kind) }, "⬇ Word: biletlar ro'yxati"))),
+      h("div", { class: "row wrap" },
+        h("button", { class: "btn", onclick: async (e) => {
+          const b = e.currentTarget;
+          b.disabled = true;
+          try {
+            await downloadTicketsPdf({ maxTopic: f.maxTopic, pages: f.pages, kind: f.kind, date: f.date });
+          } catch (err) {
+            toast(err.message, "error");
+          } finally {
+            b.disabled = false;
+          }
+        } }, "⬇ PDF: biletlar (ism-familiya uchun bo'sh joy bilan)"),
+        h("button", { class: "btn ghost", onclick: () => exportTicketsWord(f.maxTopic, f.kind) }, "⬇ Word: biletlar ro'yxati")),
+      h("p", { class: "muted small" }, "PDF: har bir bilet alohida A4 varaqda — tepada talaba F.I.Sh. va guruhini yozish uchun bo'sh joy, 3 ta savol, qolgan qismi yozish uchun chiziqlar. Betlar soni va sana pastdagi sozlamalardan olinadi.")),
     h("div", { class: "card stack" },
       h("h3", {}, "📝 Talabalar uchun nazorat varaqlari (A4, PDF)"),
       h("p", { class: "muted small" }, "Har bir talabaga alohida A4 varaq: tepada F.I.Sh., guruh, bilet raqami va 3 ta savol; varaqning qolgan qismi va keyingi betlar yozish uchun chiziqlar. Biletlar ro'yxat tartibida navbat bilan beriladi — yonma-yon o'tirgan talabalarga har xil bilet tushadi."),
