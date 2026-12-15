@@ -2,9 +2,10 @@
 // ko'rish hamda Word, Excel (CSV) va HEMIS formatida yuklab olish. Talabaga ko'rinmaydi (panel faqat o'qituvchiga).
 import { h, mount, downloadFile, emptyState } from "./ui.js";
 import { api } from "./api.js";
-import { TOPICS } from "../data/topics.js";
+import { TOPICS, COURSE } from "../data/topics.js";
 import { FINAL_BANK, BANK_TYPES, FINAL_TEST, isTest } from "../data/final-bank.js";
 import { toCSV } from "./stats.js";
+import { buildTickets } from "../data/tickets.js";
 
 const L = "ABCD";
 const PAGE = 50;
@@ -70,12 +71,26 @@ function exportFinalHemis() {
   downloadFile("yakuniy-test-500-hemis.txt", "\ufeff" + txt, "text/plain;charset=utf-8");
 }
 
+/** Biletlar (yozma ish): har biri alohida sahifada, rekvizitlar va imzo joylari bilan. */
+function exportTicketsWord(maxTopic) {
+  const { tickets } = buildTickets(maxTopic);
+  const one = (t) => `<div style="page-break-after:always">
+<p style="text-align:center;margin:0"><b>O'zbekiston Milliy universitetining Jizzax filiali</b><br>«Iqtisodiyot va turizm» kafedrasi</p>
+<p style="text-align:center;margin:8pt 0 0">«${esc(COURSE.title)}» fanidan<br>yakuniy nazorat (yozma ish)</p>
+<h2 style="text-align:center;margin:14pt 0">${t.no}-BILET</h2>
+${t.questions.map((q, i) => `<p style="text-align:justify"><b>${i + 1}.</b> ${esc(q.q)} <span style="color:#666">(${q.topic}-mavzu)</span></p>`).join("")}
+<p style="margin-top:28pt">Kafedra mudiri: ____________________</p>
+<p>Fan o'qituvchisi: ____________________ ${esc(COURSE.teacher)}</p></div>`;
+  const html = `<html><head><meta charset="utf-8"><style>body{font-family:'Times New Roman',serif;font-size:14pt}p{margin:8pt 0}</style></head><body>${tickets.map(one).join("\n")}</body></html>`;
+  downloadFile(`biletlar-1-${maxTopic}-mavzu.doc`, "\ufeff" + html, "application/msword;charset=utf-8");
+}
+
 /** Panel bo'limi: yakuniy test (500) va butun bank fayllari. */
 export async function bankFilesView(el) {
   // Brauzerdagi rolga emas, serverga ishoniladi: talaba localStorage'ni o'zgartirsa ham fayllar ochilmaydi
   const me = await api.get("me").catch(() => null);
   if (me?.role !== "teacher") return mount(el, emptyState("🔒", "Bu bo'lim faqat o'qituvchi uchun"));
-  const f = { topic: 0, types: new Set(BANK_TYPES.map((t) => t.key)), answers: true, mode: "final", shown: PAGE };
+  const f = { topic: 0, types: new Set(BANK_TYPES.map((t) => t.key)), answers: true, mode: "final", shown: PAGE, maxTopic: 14 };
   const list = h("div", { class: "stack" });
   const more = h("button", { class: "btn ghost", onclick: () => ((f.shown += PAGE), draw(false)) });
   const chips = h("div", { class: "chips" });
@@ -85,9 +100,20 @@ export async function bankFilesView(el) {
     if (reset) f.shown = PAGE;
     tabs.replaceChildren(
       h("button", { class: `chip ${f.mode === "final" ? "chip-active" : ""}`, onclick: () => ((f.mode = "final"), draw()) }, `🎯 Yakuniy test (${FINAL_TEST.length})`),
-      h("button", { class: `chip ${f.mode === "bank" ? "chip-active" : ""}`, onclick: () => ((f.mode = "bank"), draw()) }, `🗂️ Butun bank (${FINAL_BANK.length})`));
+      h("button", { class: `chip ${f.mode === "bank" ? "chip-active" : ""}`, onclick: () => ((f.mode = "bank"), draw()) }, `🗂️ Butun bank (${FINAL_BANK.length})`),
+      h("button", { class: `chip ${f.mode === "tickets" ? "chip-active" : ""}`, onclick: () => ((f.mode = "tickets"), draw()) }, "🎫 Biletlar (yozma ish)"));
     finalBox.style.display = f.mode === "final" ? "" : "none";
     bankBox.style.display = f.mode === "bank" ? "" : "none";
+    ticketBox.style.display = filterCard.style.display = "none";
+    if (f.mode === "tickets") {
+      ticketBox.style.display = "";
+      const { tickets, total } = buildTickets(f.maxTopic);
+      ticketInfo.textContent = `1–${f.maxTopic}-mavzular bo'yicha ${total} ta yozma ish savolidan ${tickets.length} ta bilet tuzildi (har biletda 3 ta savol, 3 xil mavzudan). Har bir savol kamida bir marta ishlatilgan.`;
+      list.replaceChildren(...tickets.map((t) => h("article", { class: "card bank-item" }, h("b", { class: "bank-num" }, `${t.no}-bilet`), h("ol", {}, t.questions.map((q) => h("li", { class: "bank-q" }, q.q, h("span", { class: "muted small" }, ` (${q.topic}-mavzu)`)))))));
+      more.hidden = true;
+      return;
+    }
+    filterCard.style.display = "";
     chips.replaceChildren(...BANK_TYPES.map((t) => h("button", { class: `chip ${f.types.has(t.key) ? "chip-active" : ""}`, onclick: () => (f.types.has(t.key) ? f.types.delete(t.key) : f.types.add(t.key), draw()) }, `${t.icon} ${t.label}`)));
     const xs = items();
     list.replaceChildren(...xs.slice(0, f.shown).map((x, i) => itemCard(x, x.n || i + 1, f.answers)));
@@ -110,14 +136,24 @@ export async function bankFilesView(el) {
     h("div", { class: "row wrap" },
       h("button", { class: "btn", onclick: () => exportWord(items(), f.answers, `Turistik korxonalar faoliyati tahlili — savollar banki${f.topic ? ` (${f.topic}-mavzu)` : ""}`) }, "⬇ Word"),
       h("button", { class: "btn ghost", onclick: () => exportCSV(items(), f.answers) }, "⬇ Excel (CSV)")));
+  const ticketInfo = h("p", { class: "muted small" });
+  const ticketBox = h("div", { class: "card stack" },
+    h("h3", {}, "🎫 Yakuniy nazorat biletlari (yozma ish)"),
+    h("p", { class: "muted small" }, "Savollar — «Savollar banki»dagi yozma ish savollari (ma'ruza nazorat savollari asosida). Har bir bilet Word faylida alohida sahifada, kafedra rekvizitlari va imzo joylari bilan."),
+    h("label", { class: "field" }, h("span", {}, "Qaysi mavzugacha"), h("select", { onchange: (e) => ((f.maxTopic = Number(e.target.value)), draw()) },
+      TOPICS.filter((t) => t.num >= 3).map((t) => h("option", { value: String(t.num), selected: t.num === f.maxTopic }, `1–${t.num}-mavzular`)))),
+    ticketInfo,
+    h("div", { class: "row wrap" }, h("button", { class: "btn", onclick: () => exportTicketsWord(f.maxTopic) }, "⬇ Word: biletlar")));
+  const filterCard = h("div", { class: "card row wrap" },
+      h("label", { class: "field" }, h("span", {}, "Mavzu"), h("select", { onchange: (e) => ((f.topic = Number(e.target.value)), draw()) },
+        h("option", { value: "0" }, "Barcha mavzular"), TOPICS.map((t) => h("option", { value: String(t.num) }, `${t.num}. ${t.title}`)))),
+      h("label", { class: "row" }, h("input", { type: "checkbox", checked: true, onchange: (e) => ((f.answers = e.target.checked), draw(false)) }), "Javoblarni ko'rsatish (faylga ham yoziladi)"));
   draw();
   mount(el,
     h("div", { class: "alert alert-info" }, "Bu fayllar faqat o'qituvchi panelida. Talabalar «Savollar banki» oynasida faqat savollarni ko'radi — javoblarsiz, yuklab olish tugmalarisiz va nusxa olish himoyasi bilan."),
     tabs,
-    h("div", { class: "card row wrap" },
-      h("label", { class: "field" }, h("span", {}, "Mavzu"), h("select", { onchange: (e) => ((f.topic = Number(e.target.value)), draw()) },
-        h("option", { value: "0" }, "Barcha mavzular"), TOPICS.map((t) => h("option", { value: String(t.num) }, `${t.num}. ${t.title}`)))),
-      h("label", { class: "row" }, h("input", { type: "checkbox", checked: true, onchange: (e) => ((f.answers = e.target.checked), draw(false)) }), "Javoblarni ko'rsatish (faylga ham yoziladi)")),
+    filterCard,
+    ticketBox,
     finalBox,
     bankBox,
     list,
