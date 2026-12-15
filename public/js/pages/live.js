@@ -3,6 +3,7 @@
 import { h, mount, toast, loading } from "../ui.js";
 import { api, session } from "../api.js";
 import { TOPICS } from "../../data/topics.js";
+import { LIVE_LEVELS, liveAvailable } from "../../data/quiz-bank.js";
 import { confetti } from "../motion.js";
 import { sfx } from "../sfx.js";
 import { createNarrator } from "../narrator.js";
@@ -28,13 +29,23 @@ async function qrSvg(text, size = 220) {
 export function createForm() {
   const selected = new Set();
   const count = h("input", { type: "number", min: 3, max: 50, value: 10 });
-  const calc = h("input", { type: "checkbox", checked: true });
+  let level = "easy";
+  const levelBtns = Object.entries(LIVE_LEVELS).map(([k, v]) => h("button", { type: "button", class: `chip ${k === level ? "chip-active" : ""}`, onclick: () => {
+    level = k;
+    levelBtns.forEach((b, i) => b.classList.toggle("chip-active", Object.keys(LIVE_LEVELS)[i] === level));
+    levelHint.textContent = LIVE_LEVELS[level].hint;
+    if (level === "hard" && Number(duration.value) < 45) duration.value = "45";
+    if (level === "easy" && Number(duration.value) >= 45) duration.value = "20";
+    drawInfo();
+    chips.querySelectorAll("small").forEach((el, i) => (el.textContent = ` · ${bankOf(TOPICS[i])}`));
+  } }, k === "easy" ? `🟢 ${v.label}` : `🔴 ${v.label}`));
+  const levelHint = h("p", { class: "muted small" }, LIVE_LEVELS[level].hint);
   const duration = h("select", {}, [10, 15, 20, 30, 45, 60].map((d) => h("option", { value: d, selected: d === 20 }, `${d} soniya`)));
   const title = h("input", { placeholder: "Masalan: 7-mavzu bo'yicha musobaqa", maxlength: 100 });
   const readAloud = h("input", { type: "checkbox" });
   // Tanlangan mavzular va ulardagi savollar soni doim ko'rinib turadi
   const info = h("div", { class: "live-pick-info" });
-  const bankOf = (t) => (t.bank || t.quiz).filter((q) => calc.checked || q.kind !== "calc").length;
+  const bankOf = (t) => liveAvailable(t.bank || t.quiz, level);
   const drawInfo = () => {
     const list = TOPICS.filter((t) => selected.has(t.id));
     const n = (list.length ? list : TOPICS).reduce((s, t) => s + bankOf(t), 0);
@@ -51,12 +62,11 @@ export function createForm() {
     e.currentTarget.setAttribute("aria-pressed", String(selected.has(t.id)));
     drawInfo();
   } }, h("b", {}, `${t.icon} ${t.num}.`), " ", t.title, h("small", {}, ` · ${bankOf(t)}`))));
-  calc.addEventListener("change", drawInfo);
   drawInfo();
   const btn = h("button", { class: "btn lg", onclick: async () => {
     btn.disabled = true;
     try {
-      const { pin } = await api.post("live", { topicIds: [...selected], count: Number(count.value), duration: Number(duration.value), title: title.value.trim(), readAloud: readAloud.checked, calc: calc.checked });
+      const { pin } = await api.post("live", { topicIds: [...selected], count: Number(count.value), duration: Number(duration.value), title: title.value.trim(), readAloud: readAloud.checked, level });
       location.hash = `#/live/host/${pin}`;
     } catch (e) {
       toast(e.message, "error");
@@ -71,7 +81,7 @@ export function createForm() {
       h("label", { class: "field" }, h("span", {}, "O'yin nomi"), title),
       h("div", {}, h("b", {}, "Mavzular "), h("small", { class: "muted" }, "(bir yoki bir nechtasini bosib tanlang; raqam — mavzudagi savollar soni)"), chips, info),
       h("div", { class: "grid cols-2" }, h("label", { class: "field" }, h("span", {}, "Savollar soni (3–50)"), count), h("label", { class: "field" }, h("span", {}, "Har bir savolga vaqt"), duration)),
-      h("label", { class: "check-row" }, calc, " 🧮 Hisob-kitob savollari ham bo'lsin (ular uchun 30–60 soniya tavsiya etiladi)"),
+      h("div", {}, h("b", {}, "Savollar darajasi "), h("div", { class: "chips" }, levelBtns), levelHint),
       h("label", { class: "check-row" }, readAloud, " 🔊 Savollarni AI ovozida o'qib berish (Gemini TTS)"),
       btn),
     cloudForm()
@@ -440,7 +450,7 @@ export async function renderHost(el, pin) {
         h("div", { class: "lh-lobby" },
           h("div", { class: "lh-join" },
             h("div", { class: "lh-title" }, "🎮 ", g.title),
-            h("div", { class: "lh-topics" }, g.topics?.length ? `📚 ${g.topics.map((n) => `${n}-mavzu`).join(", ")}` : "📚 Barcha mavzulardan"),
+            h("div", { class: "lh-topics" }, g.topics?.length ? `📚 ${g.topics.map((n) => `${n}-mavzu`).join(", ")}` : "📚 Barcha mavzulardan", g.level ? ` · ${g.level === "hard" ? "🔴 Murakkab" : "🟢 Oson"} daraja` : ""),
             h("p", {}, "Telefoningizda oching:"),
             h("div", { class: "lh-url" }, `${location.host}/#/live`),
             h("p", {}, "O'yin PIN-kodi:"),

@@ -267,3 +267,49 @@ export function buildBank({ num, quiz, glossary, practice }, ctx) {
   const seen = new Set();
   return bank.filter((q) => (seen.has(q.q) ? false : seen.add(q.q)));
 }
+
+// ---------- Jonli viktorina: qiyinlik darajalari ----------
+// «hard»   — amaliy masalalardan hisob-kitob (ko'p bosqichli) va formula savollari;
+// «medium» — raqamli, lekin bir amalli oddiy hisob (masalan, «Tushum 9 000, AM 3 000. Aylanish koeffitsiyenti?»);
+// «theory» — nazariy savollar (tushuncha, ta'rif, mantiq).
+const NOISE = /\b(?:19|20)\d{2}-yil\w*|\b\d+-(?:son|mavzu|bob|modda|noyabr|dekabr|yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr)\w*|PQ-\d+|PF-\d+|IAS \d+|№ ?\d+/gi;
+export function questionLevel(q) {
+  if (q.kind === "calc" || q.kind === "formula") return "hard";
+  const nums = (q.q.replace(NOISE, "").match(/\d[\d\s]*(?:,\d+)?/g) || []).filter((n) => n.replace(/\s/g, "").length >= 2);
+  return nums.length >= 2 ? "medium" : "theory";
+}
+
+export const LIVE_LEVELS = {
+  easy: { label: "Oson", hint: "Asosan nazariy savollar; ko'pi bilan 30% gacha bir amalli oddiy hisob (murakkab misollarsiz)." },
+  hard: { label: "Murakkab", hint: "Taxminan 70% — hisob-kitob, formula va raqamli savollar; qolgani nazariy. Har savolga 45–60 soniya tavsiya etiladi." },
+};
+
+/** Jonli viktorina uchun savollarni daraja bo'yicha tanlash. shuffle — aralashtirish funksiyasi. */
+export function pickLiveQuestions(pool, count, level, shuffle) {
+  const by = { hard: [], medium: [], theory: [] };
+  for (const q of shuffle(pool)) by[questionLevel(q)].push(q);
+  let picked;
+  if (level === "hard") {
+    // Bir masaladan (bir xil shart matni) faqat bitta savol — o'yinda takrorlanmasin
+    const seenTask = new Set();
+    const tough = shuffle([...by.hard, ...by.medium]).filter((q) => {
+      const k = q.q.split(" → ")[0];
+      return seenTask.has(k) ? false : seenTask.add(k);
+    });
+    const nTough = Math.min(tough.length, Math.ceil(count * 0.7));
+    picked = [...tough.slice(0, nTough), ...by.theory.slice(0, count - nTough)];
+    if (picked.length < count) picked.push(...tough.slice(nTough, nTough + count - picked.length));
+  } else {
+    // Oson: murakkab hisob-kitob va formula umuman yo'q; oddiy raqamli savollar ≤ 30%
+    const nMed = Math.min(by.medium.length, Math.floor(count * 0.3));
+    picked = [...by.theory.slice(0, count - nMed), ...by.medium.slice(0, nMed)];
+  }
+  return shuffle(picked);
+}
+
+/** Daraja bo'yicha mavjud savollar soni (o'yin yaratish oynasida ko'rsatish uchun). */
+export function liveAvailable(pool, level) {
+  const c = { hard: 0, medium: 0, theory: 0 };
+  for (const q of pool) c[questionLevel(q)]++;
+  return level === "hard" ? c.hard + c.medium + c.theory : c.theory + Math.min(c.medium, Math.floor(c.theory * 0.3 / 0.7));
+}
