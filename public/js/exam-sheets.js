@@ -13,7 +13,7 @@ const LINE = 8.5; // yozish chiziqlari oralig'i, mm
  * @param {{ students: {name: string, group?: string}[], maxTopic: number, pages: number, kind: string, date?: string }} o
  * kind — "Oraliq nazorat" yoki "Yakuniy nazorat"; pages — har talabaga varaq betlari (1 yoki 2).
  */
-export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "" }) {
+export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "", fileName = "" }) {
   if (!students.length) throw new Error("Talabalar ro'yxati bo'sh");
   const { jsPDF, regular, bold } = await loadLib();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
@@ -44,11 +44,16 @@ export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, k
     font(11, "bold");
     doc.text("Talaba (F.I.Sh.):", P.l, y);
     const labelW = doc.getTextWidth("Talaba (F.I.Sh.):") + 3;
-    font(12, "bold");
-    doc.text(clean(s.name), P.l + labelW, y);
-    y += 7;
+    doc.setLineWidth(0.3);
+    if (s.name) {
+      font(12, "bold");
+      doc.text(clean(s.name), P.l + labelW, y);
+    } else doc.line(P.l + labelW, y + 1, P.w - P.r, y + 1); // talaba o'zi yozadi
+    y += 9;
     font(11);
-    doc.text(`Guruh: ${clean(s.group) || "__________"}`, P.l, y);
+    doc.text("Guruh:", P.l, y);
+    if (s.group) doc.text(clean(s.group), P.l + doc.getTextWidth("Guruh:") + 2, y);
+    else doc.line(P.l + doc.getTextWidth("Guruh:") + 2, y + 1, P.l + 70, y + 1);
     doc.text(`Sana: ${date || "____.____.20____"}`, P.w - P.r, y, { align: "right" });
     y += 4;
     doc.setLineWidth(0.4);
@@ -72,7 +77,7 @@ export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, k
       doc.addPage();
       font(9);
       doc.setTextColor(110);
-      doc.text(clean(`${s.name}${s.group ? ` · ${s.group}` : ""} · ${ticket.no}-bilet · ${p}-bet`), P.l, P.t);
+      doc.text(clean(s.name ? `${s.name}${s.group ? ` · ${s.group}` : ""} · ${ticket.no}-bilet · ${p}-bet` : `${ticket.no}-bilet · ${p}-bet · Talaba: ______________________________`), P.l, P.t);
       doc.setTextColor(0);
       const last = p === pages;
       lines(P.t + LINE, last ? footer - 6 : P.h - P.b);
@@ -86,5 +91,11 @@ export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, k
     doc.text(clean(`O'qituvchi: ______________ ${COURSE.teacher}`), P.w - P.r, y, { align: "right" });
   }
 
-  doc.save(`${kind.toLowerCase().replace(/\s+/g, "-")}-varaqlar-${students.length}-talaba.pdf`);
+  doc.save(fileName || `${kind.toLowerCase().replace(/\s+/g, "-")}-varaqlar-${students.length}-talaba.pdf`);
+}
+
+/** Biletlar PDF: har bir bilet alohida varaqda, ism-familiya uchun bo'sh joy bilan (talaba o'zi yozadi). */
+export function downloadTicketsPdf({ maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "" }) {
+  const { tickets } = buildTickets(maxTopic);
+  return downloadExamSheets({ students: tickets.map(() => ({ name: "", group: "" })), maxTopic, pages, kind, date, fileName: `${kind.toLowerCase().replace(/\s+/g, "-")}-biletlar-1-${maxTopic}-mavzu.pdf` });
 }
