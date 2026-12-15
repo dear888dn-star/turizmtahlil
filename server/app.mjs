@@ -17,6 +17,7 @@ import { demoReply, demoEvaluation } from "./demo.mjs";
 import { computeGame, certificateStatus } from "../public/js/gamification.js";
 import { findTopic, tutorSystem, searchAnswer } from "./tutor.mjs";
 import { TOPICS } from "../public/data/topics.js";
+import { pickLiveQuestions } from "../public/data/quiz-bank.js";
 import { itemAnalysis } from "./itemstats.mjs";
 import { synthesize, ttsEnabled, ttsModels, ttsKey, VOICES, STYLES, audioFormat } from "./tts.mjs";
 import { LAB_RUBRIC, LAB_LEVELS, labLevel, labReviewPrompt, LAB_REVIEW_SCHEMA, parseLabReview, demoLabReview } from "./lab-task.mjs";
@@ -1299,12 +1300,12 @@ async function liveCreate(req) {
   if (b.kind === "cloud") return cloudCreate(teacher, b);
   const ids = Array.isArray(b.topicIds) && b.topicIds.length ? b.topicIds : TOPICS.map((t) => t.id);
   const chosen = TOPICS.filter((t) => ids.includes(t.id));
-  // Savollar banki (har mavzuda ≥ 30): testlar, glossariy, formula va (ixtiyoriy) hisob-kitob savollari
-  const pool = chosen.flatMap((t) => (t.bank || t.quiz).filter((q) => b.calc !== false || q.kind !== "calc").map((q) => ({ ...q, topic: t.num })));
+  // Savollar banki (har mavzuda ≥ 30). Daraja: «easy» — nazariy (≤30% oddiy raqamli), «hard» — hisob-kitob va formula ko'p
+  const level = b.level === "hard" ? "hard" : "easy";
+  const pool = chosen.flatMap((t) => (t.bank || t.quiz).map((q) => ({ ...q, topic: t.num })));
   if (!pool.length) throw new HttpError(400, "Tanlangan mavzularda savollar yo'q");
   const count = Math.max(3, Math.min(50, Number(b.count) || 10));
-  const questions = shuffle(pool)
-    .slice(0, count)
+  const questions = pickLiveQuestions(pool, count, level, shuffle)
     .map((q) => {
       const order = shuffle(q.options.map((_, i) => i)).slice(0, 4);
       if (!order.includes(q.correct)) order[0] = q.correct;
@@ -1317,6 +1318,7 @@ async function liveCreate(req) {
     title: str(b.title, 100) || "Live viktorina",
     duration: Math.max(10, Math.min(90, Number(b.duration) || 20)),
     readAloud: Boolean(b.readAloud),
+    level,
     topics: chosen.length === TOPICS.length ? [] : chosen.map((t) => t.num),
     questions, state: "lobby", qIndex: -1, qStartedAt: null, board: {}, dist: null, prevRanks: {},
     createdAt: new Date().toISOString(),
@@ -1595,7 +1597,7 @@ function describeError(err) {
 
 // Platforma versiyasi — /api/health da ko'rinadi: saytga qaysi versiya chiqqanini tekshirish uchun.
 // Har bir muhim yangilanishda sanani va qisqa nomni yangilang.
-export const APP_VERSION = "2026-12-15c · biletlar PDF, nazorat varaqlari, biletlar, yakuniy test qayta ko'rildi, fayllar panelda, bankda faqat savollar, yakuniy test 500, yozma savollar, savollar banki himoyasi, mustaqil ish koeffitsientlari, zaxira nusxa, Live savollar banki, variantlar, baholar jurnali, PDF";
+export const APP_VERSION = "2026-12-15d · Live oson/murakkab, biletlar PDF, nazorat varaqlari, biletlar, yakuniy test qayta ko'rildi, fayllar panelda, bankda faqat savollar, yakuniy test 500, yozma savollar, savollar banki himoyasi, mustaqil ish koeffitsientlari, zaxira nusxa, Live savollar banki, variantlar, baholar jurnali, PDF";
 
 async function health() {
   const checks = { version: APP_VERSION, blobs: "tekshirilmoqda", jwtSecret: process.env.JWT_SECRET ? "o'rnatilgan" : "avtomatik (omborda)", teacherCode: process.env.TEACHER_CODE ? "o'rnatilgan" : "o'rnatilmagan", ai: provider() ? `${provider()} (${modelName()})` : "demo-rejim", node: process.version, platform: process.env.CF_PAGES ? "Cloudflare" : "Netlify / Node" };
