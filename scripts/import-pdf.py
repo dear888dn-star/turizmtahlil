@@ -5,7 +5,7 @@ platforma formatiga (lotin) o'giradi.
 Foydalanish:
     python3 scripts/import-pdf.py "manbalar/Туристик_корхоналар_фаолияти_таҳлили_Ўқув_қўлланма_.pdf"
 
-Natija: public/data/book.js — kirish, 18 bob (mavzu) matni bo'limlarga ajratilgan holda,
+Natija: scripts/book-raw.js (asl import) — kirish, 18 bob (mavzu) matni bo'limlarga ajratilgan holda,
 mavzu bo'yicha savollar, tayanch iboralar va adabiyotlar ro'yxati.
 
 Talab: poppler-utils (pdftotext). Jadval va formulalar sahifadagi joylashuvi saqlangan holda
@@ -356,15 +356,17 @@ def is_prose_continuation(lines, i):
 def main():
     pdf = Path(sys.argv[1] if len(sys.argv) > 1 else next((ROOT / "manbalar").glob("*.pdf")))
     book = parse(pdf)
-    dst = ROOT / "public" / "data" / "book.js"
+    # Asl import; tuzatishlar (scripts/book-fixes.js) qo'llangan public/data/book.js — node scripts/build-book.mjs
+    dst = ROOT / "scripts" / "book-raw.js"
     dst.parent.mkdir(parents=True, exist_ok=True)
     head = (
         "// Avtomatik yaratilgan fayl — qo'lda tahrirlamang.\n"
         "// Manba: A.N. Xoliqulov. \"Turistik korxonalar faoliyati tahlili\". O'quv qo'llanma. Samarqand: STEP-SEL, 2024 (kirill → lotin).\n"
-        "// Qayta yaratish: python3 scripts/import-pdf.py <fayl.pdf>\n"
+        "// Qayta yaratish: python3 scripts/import-pdf.py <fayl.pdf>, keyin node scripts/build-book.mjs\n"
     )
     dst.write_text(head + "export const BOOK = " + json.dumps(book, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
     print(f"{len(book['topics'])} mavzu, {sum(len(t['sections']) for t in book['topics'])} bo'lim → {dst.relative_to(ROOT)}")
+    print("Endi tuzatishlarni qo'llang: node scripts/build-book.mjs")
     for t in book["topics"]:
         print(f"  {t['num']:2}. [{t['chapter']}] {t['title'][:70]} — {len(t['sections'])} bo'lim, {len(t['questions'])} savol, {len(t['keywords'])} ibora")
 

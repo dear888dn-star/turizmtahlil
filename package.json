@@ -8,7 +8,9 @@
     "dev": "node scripts/dev-server.mjs",
     "check:variants": "node scripts/check-variants.mjs",
     "check:bank": "node scripts/check-bank.mjs",
-    "check:final": "node scripts/check-final-test.mjs"
+    "check:final": "node scripts/check-final-test.mjs",
+    "build:book": "node scripts/build-book.mjs",
+    "check:book": "node scripts/check-book-fixes.mjs"
   },
   "engines": {
     "node": ">=20"
