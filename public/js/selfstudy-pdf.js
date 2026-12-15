@@ -8,7 +8,7 @@ const PAGE = { w: 210, h: 297, left: 30, right: 15, top: 20, bottom: 20 };
 const FONT = "DejaVuSerif";
 
 let libPromise = null;
-function loadLib() {
+export function loadLib() {
   libPromise ||= (async () => {
     if (!window.jspdf) {
       await new Promise((resolve, reject) => {
@@ -39,7 +39,7 @@ function loadLib() {
 }
 
 // Shriftda yo'q belgilar (emoji va h.k.) olib tashlanadi, apostroflar bir xillashtiriladi
-const clean = (s) =>
+export const clean = (s) =>
   String(s ?? "")
     .replace(/[\u{10000}-\u{10FFFF}️​-‍]/gu, "")
     .replace(/\r\n?/g, "\n")

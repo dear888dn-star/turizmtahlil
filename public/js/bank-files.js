@@ -1,11 +1,12 @@
 // O'qituvchi paneli → «🗂️ Savollar banki fayllari»: 500 talik yakuniy test va butun bankni javoblar bilan
 // ko'rish hamda Word, Excel (CSV) va HEMIS formatida yuklab olish. Talabaga ko'rinmaydi (panel faqat o'qituvchiga).
-import { h, mount, downloadFile, emptyState } from "./ui.js";
+import { h, mount, downloadFile, emptyState, toast } from "./ui.js";
 import { api } from "./api.js";
 import { TOPICS, COURSE } from "../data/topics.js";
 import { FINAL_BANK, BANK_TYPES, FINAL_TEST, isTest } from "../data/final-bank.js";
 import { toCSV } from "./stats.js";
 import { buildTickets } from "../data/tickets.js";
+import { downloadExamSheets } from "./exam-sheets.js";
 
 const L = "ABCD";
 const PAGE = 50;
@@ -72,17 +73,17 @@ function exportFinalHemis() {
 }
 
 /** Biletlar (yozma ish): har biri alohida sahifada, rekvizitlar va imzo joylari bilan. */
-function exportTicketsWord(maxTopic) {
+function exportTicketsWord(maxTopic, kind = "Oraliq nazorat") {
   const { tickets } = buildTickets(maxTopic);
   const one = (t) => `<div style="page-break-after:always">
 <p style="text-align:center;margin:0"><b>O'zbekiston Milliy universitetining Jizzax filiali</b><br>«Iqtisodiyot va turizm» kafedrasi</p>
-<p style="text-align:center;margin:8pt 0 0">«${esc(COURSE.title)}» fanidan<br>yakuniy nazorat (yozma ish)</p>
+<p style="text-align:center;margin:8pt 0 0">«${esc(COURSE.title)}» fanidan<br>${esc(kind.toLowerCase())} (yozma ish)</p>
 <h2 style="text-align:center;margin:14pt 0">${t.no}-BILET</h2>
 ${t.questions.map((q, i) => `<p style="text-align:justify"><b>${i + 1}.</b> ${esc(q.q)} <span style="color:#666">(${q.topic}-mavzu)</span></p>`).join("")}
 <p style="margin-top:28pt">Kafedra mudiri: ____________________</p>
 <p>Fan o'qituvchisi: ____________________ ${esc(COURSE.teacher)}</p></div>`;
   const html = `<html><head><meta charset="utf-8"><style>body{font-family:'Times New Roman',serif;font-size:14pt}p{margin:8pt 0}</style></head><body>${tickets.map(one).join("\n")}</body></html>`;
-  downloadFile(`biletlar-1-${maxTopic}-mavzu.doc`, "\ufeff" + html, "application/msword;charset=utf-8");
+  downloadFile(`${kind.toLowerCase().replace(/\s+/g, "-")}-biletlar-1-${maxTopic}-mavzu.doc`, "\ufeff" + html, "application/msword;charset=utf-8");
 }
 
 /** Panel bo'limi: yakuniy test (500) va butun bank fayllari. */
@@ -90,7 +91,7 @@ export async function bankFilesView(el) {
   // Brauzerdagi rolga emas, serverga ishoniladi: talaba localStorage'ni o'zgartirsa ham fayllar ochilmaydi
   const me = await api.get("me").catch(() => null);
   if (me?.role !== "teacher") return mount(el, emptyState("🔒", "Bu bo'lim faqat o'qituvchi uchun"));
-  const f = { topic: 0, types: new Set(BANK_TYPES.map((t) => t.key)), answers: true, mode: "final", shown: PAGE, maxTopic: 14 };
+  const f = { topic: 0, types: new Set(BANK_TYPES.map((t) => t.key)), answers: true, mode: "final", shown: PAGE, maxTopic: 14, kind: "Oraliq nazorat", pages: 2, group: "", date: "" };
   const list = h("div", { class: "stack" });
   const more = h("button", { class: "btn ghost", onclick: () => ((f.shown += PAGE), draw(false)) });
   const chips = h("div", { class: "chips" });
@@ -137,13 +138,49 @@ export async function bankFilesView(el) {
       h("button", { class: "btn", onclick: () => exportWord(items(), f.answers, `Turistik korxonalar faoliyati tahlili — savollar banki${f.topic ? ` (${f.topic}-mavzu)` : ""}`) }, "⬇ Word"),
       h("button", { class: "btn ghost", onclick: () => exportCSV(items(), f.answers) }, "⬇ Excel (CSV)")));
   const ticketInfo = h("p", { class: "muted small" });
-  const ticketBox = h("div", { class: "card stack" },
-    h("h3", {}, "🎫 Yakuniy nazorat biletlari (yozma ish)"),
-    h("p", { class: "muted small" }, "Savollar — «Savollar banki»dagi yozma ish savollari (ma'ruza nazorat savollari asosida). Har bir bilet Word faylida alohida sahifada, kafedra rekvizitlari va imzo joylari bilan."),
-    h("label", { class: "field" }, h("span", {}, "Qaysi mavzugacha"), h("select", { onchange: (e) => ((f.maxTopic = Number(e.target.value)), draw()) },
-      TOPICS.filter((t) => t.num >= 3).map((t) => h("option", { value: String(t.num), selected: t.num === f.maxTopic }, `1–${t.num}-mavzular`)))),
-    ticketInfo,
-    h("div", { class: "row wrap" }, h("button", { class: "btn", onclick: () => exportTicketsWord(f.maxTopic) }, "⬇ Word: biletlar")));
+  // Talabalar ro'yxati (varaqlar uchun) — bo'lim ochilganda bir marta yuklanadi
+  const students = (await api.get("admin/students").catch(() => [])).filter((u) => u.role === "student").sort((a, b) => (a.group || "").localeCompare(b.group || "") || a.name.localeCompare(b.name));
+  const groups = [...new Set(students.map((u) => u.group).filter(Boolean))].sort();
+  const namesArea = h("textarea", { rows: 8, placeholder: "Har qatorda bitta talaba: F.I.Sh. ; guruh (guruh ixtiyoriy)" });
+  const fillNames = () => (namesArea.value = students.filter((u) => !f.group || u.group === f.group).map((u) => `${u.name}${u.group ? ` ; ${u.group}` : ""}`).join("\n"));
+  fillNames();
+  const readNames = () => namesArea.value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
+    const [name, group = ""] = l.split(";").map((x) => x.trim());
+    return { name, group };
+  });
+  const sheetsBtn = h("button", { class: "btn", onclick: async () => {
+    const list = readNames();
+    if (!list.length) return toast("Talabalar ro'yxati bo'sh", "error");
+    sheetsBtn.disabled = true;
+    sheetsBtn.textContent = "PDF tayyorlanmoqda…";
+    try {
+      await downloadExamSheets({ students: list, maxTopic: f.maxTopic, pages: f.pages, kind: f.kind, date: f.date });
+    } catch (e) {
+      toast(e.message, "error");
+    } finally {
+      sheetsBtn.disabled = false;
+      sheetsBtn.textContent = "⬇ PDF: talabalar varaqlari";
+    }
+  } }, "⬇ PDF: talabalar varaqlari");
+  const ticketBox = h("div", { class: "stack" },
+    h("div", { class: "card stack" },
+      h("h3", {}, "🎫 Nazorat biletlari (yozma ish)"),
+      h("p", { class: "muted small" }, "Savollar — «Savollar banki»dagi yozma ish savollari (ma'ruza nazorat savollari asosida). Har biletda 3 ta savol, 3 xil mavzudan."),
+      h("div", { class: "row wrap" },
+        h("label", { class: "field" }, h("span", {}, "Nazorat turi"), h("select", { onchange: (e) => (f.kind = e.target.value) }, ["Oraliq nazorat", "Yakuniy nazorat"].map((k) => h("option", { value: k }, k)))),
+        h("label", { class: "field" }, h("span", {}, "Qaysi mavzugacha"), h("select", { onchange: (e) => ((f.maxTopic = Number(e.target.value)), draw()) },
+          TOPICS.filter((t) => t.num >= 3).map((t) => h("option", { value: String(t.num), selected: t.num === f.maxTopic }, `1–${t.num}-mavzular`))))),
+      ticketInfo,
+      h("div", { class: "row wrap" }, h("button", { class: "btn ghost", onclick: () => exportTicketsWord(f.maxTopic, f.kind) }, "⬇ Word: biletlar ro'yxati"))),
+    h("div", { class: "card stack" },
+      h("h3", {}, "📝 Talabalar uchun nazorat varaqlari (A4, PDF)"),
+      h("p", { class: "muted small" }, "Har bir talabaga alohida A4 varaq: tepada F.I.Sh., guruh, bilet raqami va 3 ta savol; varaqning qolgan qismi va keyingi betlar yozish uchun chiziqlar. Biletlar ro'yxat tartibida navbat bilan beriladi — yonma-yon o'tirgan talabalarga har xil bilet tushadi."),
+      h("div", { class: "row wrap" },
+        h("label", { class: "field" }, h("span", {}, "Guruh"), h("select", { onchange: (e) => ((f.group = e.target.value), fillNames()) }, h("option", { value: "" }, `Barcha talabalar (${students.length})`), groups.map((g) => h("option", { value: g }, `${g} (${students.filter((u) => u.group === g).length})`)))),
+        h("label", { class: "field" }, h("span", {}, "Har talabaga"), h("select", { onchange: (e) => (f.pages = Number(e.target.value)) }, [[2, "2 bet (old va orqa tomoni)"], [1, "1 bet"], [3, "3 bet"]].map(([v, t]) => h("option", { value: String(v) }, t)))),
+        h("label", { class: "field" }, h("span", {}, "Sana (ixtiyoriy)"), h("input", { type: "text", placeholder: "kk.oo.yyyy", oninput: (e) => (f.date = e.target.value.trim()) }))),
+      h("label", { class: "field" }, h("span", {}, "Talabalar ro'yxati (tahrirlash mumkin: qo'shish, o'chirish)"), namesArea),
+      h("div", { class: "row wrap" }, sheetsBtn)));
   const filterCard = h("div", { class: "card row wrap" },
       h("label", { class: "field" }, h("span", {}, "Mavzu"), h("select", { onchange: (e) => ((f.topic = Number(e.target.value)), draw()) },
         h("option", { value: "0" }, "Barcha mavzular"), TOPICS.map((t) => h("option", { value: String(t.num) }, `${t.num}. ${t.title}`)))),
