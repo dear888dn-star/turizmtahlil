@@ -193,3 +193,15 @@ body.bank-protected #main { -webkit-user-select: none; user-select: none; -webki
   body.bank-protected * { visibility: hidden !important; }
   body.bank-protected::after { content: "Savollar banki chop etish uchun emas"; visibility: visible; position: fixed; top: 40%; left: 0; right: 0; text-align: center; font-size: 24pt; }
 }
+
+/* Bilet konstruktori */
+.tb-slot { align-items: center; gap: 8px; }
+.tb-ticket { padding: 14px 16px; }
+.tb-q { border-top: 1px dashed var(--border, #d8dee8); padding-top: 8px; }
+.tb-q:first-of-type { border-top: 0; }
+.tb-set { align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border, #e5e9f0); }
+.tb-pick-list { max-height: 60vh; overflow: auto; }
+button.tb-pick { text-align: left; cursor: pointer; font: inherit; display: block; width: 100%; padding: 10px 12px; }
+button.tb-pick:hover:not(:disabled) { outline: 2px solid var(--primary); }
+.tb-pick-in { opacity: 0.55; cursor: default; }
+.tb-pick-q { display: block; margin-top: 6px; line-height: 1.45; }

@@ -16,6 +16,7 @@ import { createForm } from "./live.js";
 import { pdfButton } from "./selfstudy.js";
 import { scoreTable, num, ratingClass } from "../scores.js";
 import { bankFilesView } from "../bank-files.js";
+import { ticketBuilderView } from "../ticket-builder-ui.js";
 import { practiceFor, fmt as fmtV } from "../../data/practice-variants.js";
 
 const COHORTS = { experimental: "Tajriba (TG)", control: "Nazorat (NG)", unassigned: "Belgilanmagan" };
@@ -37,6 +38,7 @@ const SECTIONS = [
   { key: "items", icon: "📉", title: "Test tahlili", group: "analysis", desc: "Savollar qiyinligi, ajrata olish indeksi, distraktorlar va KR-20 ishonchliligi." },
   { key: "slides", icon: "🖥️", title: "Taqdimotlar", group: "content", desc: "18 ta dars taqdimoti o'rnatilgan; kerak bo'lsa mavzuga boshqa PDF, PowerPoint yoki havola joylang." },
   { key: "videos", icon: "📹", title: "Video darslar", group: "content", desc: "YouTube/Vimeo havolasi yoki video fayl yuklash." },
+  { key: "tickets", icon: "🎫", title: "Bilet konstruktori", group: "content", desc: "Mavzular, savollar soni va turini tanlab nazorat biletlarini tuzish; savolni almashtirish, saqlash, PDF va Word." },
   { key: "bank-files", icon: "🗂️", title: "Savollar banki fayllari", group: "content", desc: "Yakuniy nazorat: 500 talik test (Word, kalit bilan, Excel, HEMIS) va butun bank javoblar bilan." },
   { key: "backup", icon: "💾", title: "Zaxira nusxa", group: "content", desc: "Talabalar ishlari va baholarini kompyuterga saqlash va kerak bo'lsa fayldan tiklash." },
   { key: "voices", icon: "🔊", title: "AI ovozlar", group: "content", desc: "Platforma ovozini tanlash va ovozlarni oldindan tayyorlash." },
@@ -59,7 +61,7 @@ const sectionHref = (key) => `#/teacher/${key}`;
 
 export async function render(el, tab = "", param) {
   const content = h("div");
-  const views = { "": overview, practice: practiceReviews, labs: labProjects, slides: slidesManager, videos: videosManager, live: (el) => mount(el, createForm()), items: itemsView, voices: voicesManager, students, trainer, "self-study": selfStudy, gradebook, backup: backupView, "bank-files": bankFilesView };
+  const views = { "": overview, practice: practiceReviews, labs: labProjects, slides: slidesManager, videos: videosManager, live: (el) => mount(el, createForm()), items: itemsView, voices: voicesManager, students, trainer, "self-study": selfStudy, gradebook, backup: backupView, "bank-files": bankFilesView, tickets: ticketBuilderView };
   const view = views[tab || ""];
   if (!view) throw new Error("Bo'lim topilmadi");
   const sec = SECTIONS.find((x) => x.key === tab);

@@ -934,6 +934,56 @@ async function saveWeights(req) {
   return json(await loadWeights());
 }
 
+// ---------- Bilet konstruktori: saqlangan bilet to'plamlari (o'qituvchi uchun) ----------
+const ticketSetKey = (id) => `ticketset/${id}`;
+const cleanQ = (x) => x && typeof x === "object" ? {
+  id: str(x.id, 80), type: str(x.type, 20), topic: Number(x.topic) || 0, q: str(x.q, 4000),
+  ...(Array.isArray(x.options) ? { options: x.options.slice(0, 6).map((o) => str(o, 600)), correct: Number.isInteger(x.correct) ? x.correct : null } : {}),
+  ...(Array.isArray(x.details) ? { details: x.details.slice(0, 12).map((o) => str(o, 1000)) } : {}),
+  ...(x.sub ? { sub: str(x.sub, 120) } : {}),
+} : null;
+
+async function listTicketSets(req) {
+  await requireTeacher(req);
+  const sets = await getMany("ticketset/");
+  return json(sets.map(({ tickets, ...meta }) => ({ ...meta, count: tickets?.length || 0 })).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))));
+}
+
+async function getTicketSet(req, id) {
+  await requireTeacher(req);
+  const set = await db().get(ticketSetKey(id));
+  if (!set) throw new HttpError(404, "Bilet to'plami topilmadi");
+  return json(set);
+}
+
+async function saveTicketSet(req, id) {
+  const teacher = await requireTeacher(req);
+  const b = await body(req);
+  if (!/^[\w-]{6,40}$/.test(id)) throw new HttpError(400, "Noto'g'ri identifikator");
+  const tickets = Array.isArray(b.tickets) ? b.tickets.slice(0, 100) : [];
+  if (!tickets.length) throw new HttpError(400, "Biletlar yo'q");
+  const set = {
+    id,
+    name: str(b.name, 120) || "Biletlar",
+    kind: str(b.kind, 40) || "Oraliq nazorat",
+    topics: (Array.isArray(b.topics) ? b.topics : []).map(Number).filter((n) => n >= 1 && n <= 18),
+    slots: (Array.isArray(b.slots) ? b.slots : []).slice(0, 6).map((x) => str(x, 20)),
+    distinct: b.distinct !== false,
+    seed: str(b.seed, 40),
+    tickets: tickets.map((t, i) => ({ no: i + 1, questions: (Array.isArray(t.questions) ? t.questions : []).slice(0, 6).map(cleanQ) })),
+    author: teacher.name,
+    updatedAt: new Date().toISOString(),
+  };
+  await db().set(ticketSetKey(id), set);
+  return json({ ok: true, id, updatedAt: set.updatedAt });
+}
+
+async function deleteTicketSet(req, id) {
+  await requireTeacher(req);
+  await db().del(ticketSetKey(id));
+  return json({ ok: true });
+}
+
 // ---------- Talaba faoliyati dalillari (XP, reyting, sertifikat) ----------
 
 function buildEvidence(progress, selfStudy, trainer, labsList) {
@@ -1597,7 +1647,7 @@ function describeError(err) {
 
 // Platforma versiyasi — /api/health da ko'rinadi: saytga qaysi versiya chiqqanini tekshirish uchun.
 // Har bir muhim yangilanishda sanani va qisqa nomni yangilang.
-export const APP_VERSION = "2026-12-26 · Chjkm va kasrli model tuzatildi, kitob formulalari va imlosi tuzatildi, Live oson/murakkab, biletlar PDF, nazorat varaqlari, biletlar, yakuniy test qayta ko'rildi, fayllar panelda, bankda faqat savollar, yakuniy test 500, yozma savollar, savollar banki himoyasi, mustaqil ish koeffitsientlari, zaxira nusxa, Live savollar banki, variantlar, baholar jurnali, PDF";
+export const APP_VERSION = "2026-12-26b · bilet konstruktori, Chjkm va kasrli model tuzatildi, kitob formulalari va imlosi tuzatildi, Live oson/murakkab, biletlar PDF, nazorat varaqlari, biletlar, yakuniy test qayta ko'rildi, fayllar panelda, bankda faqat savollar, yakuniy test 500, yozma savollar, savollar banki himoyasi, mustaqil ish koeffitsientlari, zaxira nusxa, Live savollar banki, variantlar, baholar jurnali, PDF";
 
 async function health() {
   const checks = { version: APP_VERSION, blobs: "tekshirilmoqda", jwtSecret: process.env.JWT_SECRET ? "o'rnatilgan" : "avtomatik (omborda)", teacherCode: process.env.TEACHER_CODE ? "o'rnatilgan" : "o'rnatilmagan", ai: provider() ? `${provider()} (${modelName()})` : "demo-rejim", node: process.version, platform: process.env.CF_PAGES ? "Cloudflare" : "Netlify / Node" };
@@ -1940,6 +1990,10 @@ const routes = [
   ["GET", /^admin\/gradebook$/, adminGradebook],
   ["GET", /^admin\/selfstudy-weights$/, getWeights],
   ["PUT", /^admin\/selfstudy-weights$/, saveWeights],
+  ["GET", /^admin\/ticket-sets$/, listTicketSets],
+  ["GET", /^admin\/ticket-sets\/([\w-]+)$/, getTicketSet],
+  ["PUT", /^admin\/ticket-sets\/([\w-]+)$/, saveTicketSet],
+  ["DELETE", /^admin\/ticket-sets\/([\w-]+)$/, deleteTicketSet],
   ["PUT", /^admin\/practice-reviews\/([\w-]+)\/([\w-]+)\/([\w-]+)$/, teacherPracticeComment],
   ["GET", /^labs$/, myLabs],
   ["PUT", /^labs\/([\w-]+)$/, saveLab],
