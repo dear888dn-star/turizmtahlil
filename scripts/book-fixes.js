@@ -60,6 +60,13 @@ export const FORMULA_FIXES = [
   // 2.1-jadval: 641,8 + 3176,1 − 0,3 − Zox = 3118,7 va farq +3,0 bo'lishi uchun oxirgi qoldiq 698,9 (698,3 emas)
   [2, /695,9(\s+)698,3/, "695,9$1698,9"],
   [2, "natija X, X, X omillar", "natija X1, X2, X3 omillar"],
+  // 2.3.3 Kasrli model: olti ko'rinish PDFda bir-biriga aralashib ketgan (surat/maxraj, Σ/Π chegaralari) — asl joylashuv bo'yicha tiklandi
+  [2, /(Bular bir qancha ko‘rinishga ega bo‘ladi:<\/p>)[^]*?(<p>Kasrli modelda bir vaqtning)/, `$1<pre class="book-pre">1) U = X1 / X2                        — oddiy kasrli model
+2) U = ΣXj / ΣXi        (j, i = 1…n)  — surat va maxraj additiv
+3) U = ΣXi / ΠXi        (i = 1…n)     — surat additiv, maxraj multiplikativ
+4) U = ΣXi / n          (i = 1…n)     — o‘rtacha miqdor
+5) U = ΠXi / ΠXj        (i, j = 1…n)  — surat va maxraj multiplikativ
+6) U = Xi / ΣXi         (i = 1…n)     — omilning yig‘indidagi ulushi (tarkib)</pre>$2`],
   // 5-mavzu: DQ — formulada uzoq muddatli qarzlar (debitorlik qarzi o'z aylanma mablag'ini oshirmaydi)
   [5, "DQ - debitorlik qarzlari)", "DQ - uzoq muddatli qarz va kreditlar)"],
   [5, "leverijd koeffitsiyenti", "leverej koeffitsiyenti"],
@@ -70,6 +77,17 @@ export const FORMULA_FIXES = [
   [7, "NA.r.D.Q = (Fd1", "∆NA.r.D.Q = (Fd1"],
   [7, "NA.r.Q.NA = (Fd1", "∆NA.r.Q.NA = (Fd1"],
   [7, "∆NAr. = ∆NAr.FD ± ∆NA.r.D.Q ± ∆NA.r.Q.NA", "∆NA.r = ∆NA.r.FD + ∆NA.r.D.Q + ∆NA.r.Q.NA"],
+  // Chetdan jalb qilingan mablag'larning oborot aktivlaridagi summasi: matnda aytilganidek barcha majburiyatlardan (540k)
+  // uzoq muddatlilari ayiriladi — «Oba −» emas, «Chjkm −»; muddati o'tgan kreditorlik ayiriladi; tushib qolgan Kchjkm.oak formulasi qo'shildi
+  [9, "<p>Chjkm oak = Oba - (Umk + Umkr) yoki 540k - (400k + 410k)</p>", '<pre class="book-pre">Chjkm.oak = Chjkm − (Umk + Umkr) yoki 540k − (400k + 410k)</pre>'],
+  [9, /<(pre class="book-pre"|p)>Chjkm = \(540- \(400k \+ 410k\)\) - 2 7 ustun jami<\/(pre|p)>/, '<pre class="book-pre">Chjkm.oak = (540k − (400k + 410k)) − MO‘Kr</pre><p>bunda MO‘Kr — muddati o‘tgan kreditorlik qarzlari summasi.</p>'],
+  [9, "(Oba) summasiga bo‘lish kifoya:</p>", '(Oba) summasiga bo‘lish kifoya:</p><pre class="book-pre">              Chjkm.oak          540k − (400k + 410k)\nKchjkm.oak = ------------ yoki ----------------------\n                 Oba                     300k</pre>'],
+  [9, /(summasi\s+)Oba-(\s+540q)/, "$1Chjkm-$2"],
+  // 17-mavzu — xuddi shu bo'lim (kitobda takrorlangan)
+  [17, "<p>Chjkm oak = Oba - (Umk + Umkr) yoki 540k - (400k + 410k)</p>", '<pre class="book-pre">Chjkm.oak = Chjkm − (Umk + Umkr) yoki 540k − (400k + 410k)</pre>'],
+  [17, /<(pre class="book-pre"|p)>Chjkm = \(540- \(400k \+ 410k\)\) - 2 7 ustun jami<\/(pre|p)>/, '<pre class="book-pre">Chjkm.oak = (540k − (400k + 410k)) − MO‘Kr</pre><p>bunda MO‘Kr — muddati o‘tgan kreditorlik qarzlari summasi.</p>'],
+  [17, "(Oba) summasiga bo‘lish kifoya:</p>", '(Oba) summasiga bo‘lish kifoya:</p><pre class="book-pre">              Chjkm.oak          540k − (400k + 410k)\nKchjkm.oak = ------------ yoki ----------------------\n                 Oba                     300k</pre>'],
+  [17, "aktivlaridagi summasi Oba-(Umk+Umkr) 540q-(400q+410q)", "aktivlaridagi summasi Chjkm-(Umk+Umkr) 540q-(400q+410q)"],
   // 6-mavzu: ta'minlanganlik 1,214 → 1,178 kamaygan (97,0 %) — farq −0,036
   [6, /1,178(\s+)\+0,036/, "1,178$1-0,036"],
   [6, "sotilgan mahsulotdag hissasining", "sotilgan mahsulotdagi hissasining"],
