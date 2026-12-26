@@ -13,7 +13,7 @@ const LINE = 8.5; // yozish chiziqlari oralig'i, mm
  * @param {{ students: {name: string, group?: string}[], maxTopic: number, pages: number, kind: string, date?: string }} o
  * kind — "Oraliq nazorat" yoki "Yakuniy nazorat"; pages — har talabaga varaq betlari (1 yoki 2).
  */
-export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "", fileName = "" }) {
+export async function downloadExamSheets({ students, tickets: given = null, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "", fileName = "" }) {
   if (!students.length) throw new Error("Talabalar ro'yxati bo'sh");
   const { jsPDF, regular, bold } = await loadLib();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
@@ -30,7 +30,8 @@ export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, k
     for (let y = from; y <= to; y += LINE) doc.line(P.l, y, P.w - P.r, y);
     doc.setDrawColor(0);
   };
-  const { tickets } = buildTickets(maxTopic);
+  // Biletlar: konstruktordan berilgan bo'lsa — o'sha, aks holda standart (yozma savollar, 1..maxTopic)
+  const tickets = given?.length ? given : buildTickets(maxTopic).tickets;
 
   students.forEach((s, i) => {
     const ticket = tickets[i % tickets.length];
@@ -60,13 +61,29 @@ export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, k
     doc.line(P.l, y, P.w - P.r, y);
     y += 6;
     font(11);
-    ticket.questions.forEach((q, k) => {
+    const LH = 11 * 0.3528 * 1.25;
+    ticket.questions.filter(Boolean).forEach((q, k) => {
+      if (y > P.h - P.b - 30) (doc.addPage(), (y = P.t + 6)); // ko'p savolli bilet keyingi betga o'tadi
       const wrapped = doc.splitTextToSize(clean(q.q), width - 7);
       font(11, "bold");
       doc.text(`${k + 1}.`, P.l, y);
       font(11);
       doc.text(wrapped, P.l + 7, y, { lineHeightFactor: 1.25 });
-      y += wrapped.length * 11 * 0.3528 * 1.25 + 2.5;
+      y += wrapped.length * LH;
+      // Interaktiv topshiriq bandlari va test variantlari
+      for (const d of q.details || []) {
+        const w = doc.splitTextToSize(`• ${clean(d)}`, width - 11);
+        font(10);
+        doc.text(w, P.l + 9, y, { lineHeightFactor: 1.2 });
+        y += w.length * 10 * 0.3528 * 1.2;
+      }
+      (q.options || []).forEach((o, j) => {
+        const w = doc.splitTextToSize(`${"ABCDEF"[j]}) ${clean(o)}`, width - 11);
+        font(10);
+        doc.text(w, P.l + 9, y, { lineHeightFactor: 1.2 });
+        y += w.length * 10 * 0.3528 * 1.2;
+      });
+      y += 2.5;
     });
     doc.setLineWidth(0.4);
     doc.line(P.l, y, P.w - P.r, y);
@@ -95,7 +112,7 @@ export async function downloadExamSheets({ students, maxTopic = 14, pages = 2, k
 }
 
 /** Biletlar PDF: har bir bilet alohida varaqda, ism-familiya uchun bo'sh joy bilan (talaba o'zi yozadi). */
-export function downloadTicketsPdf({ maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "" }) {
-  const { tickets } = buildTickets(maxTopic);
-  return downloadExamSheets({ students: tickets.map(() => ({ name: "", group: "" })), maxTopic, pages, kind, date, fileName: `${kind.toLowerCase().replace(/\s+/g, "-")}-biletlar-1-${maxTopic}-mavzu.pdf` });
+export function downloadTicketsPdf({ tickets: given = null, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "", fileName = "" }) {
+  const tickets = given?.length ? given : buildTickets(maxTopic).tickets;
+  return downloadExamSheets({ students: tickets.map(() => ({ name: "", group: "" })), tickets, maxTopic, pages, kind, date, fileName: fileName || `${kind.toLowerCase().replace(/\s+/g, "-")}-biletlar-1-${maxTopic}-mavzu.pdf` });
 }
