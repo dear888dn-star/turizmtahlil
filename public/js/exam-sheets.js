@@ -13,7 +13,7 @@ const LINE = 8.5; // yozish chiziqlari oralig'i, mm
  * @param {{ students: {name: string, group?: string}[], maxTopic: number, pages: number, kind: string, date?: string }} o
  * kind — "Oraliq nazorat" yoki "Yakuniy nazorat"; pages — har talabaga varaq betlari (1 yoki 2).
  */
-export async function downloadExamSheets({ students, tickets: given = null, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "", fileName = "" }) {
+export async function downloadExamSheets({ students, tickets: given = null, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "", fileName = "", header = null }) {
   if (!students.length) throw new Error("Talabalar ro'yxati bo'sh");
   const { jsPDF, regular, bold } = await loadLib();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
@@ -37,10 +37,13 @@ export async function downloadExamSheets({ students, tickets: given = null, maxT
     const ticket = tickets[i % tickets.length];
     if (i > 0) doc.addPage();
     let y = P.t + 4;
-    center("O'zbekiston Milliy universitetining Jizzax filiali", y, 10, "bold");
-    center("«Iqtisodiyot va turizm» kafedrasi", (y += 5), 10);
-    center(`«${COURSE.title}» fanidan`, (y += 6), 11);
-    center(`${kind.toUpperCase()} — ${ticket.no}-BILET`, (y += 6), 12, "bold");
+    // Sarlavha: bilet shablonidan (konstruktor) yoki standart
+    const H = { university: "O'zbekiston Milliy universitetining Jizzax filiali", dept: "«Iqtisodiyot va turizm» kafedrasi", subject: COURSE.title, title: `${kind.toUpperCase()}`, meta: "", ...(header || {}) };
+    center(H.university, y, 10, "bold");
+    if (H.dept) center(H.dept, (y += 5), 10);
+    center(`«${H.subject}» fanidan`, (y += 6), 11);
+    if (H.meta) center(H.meta, (y += 5), 9);
+    center(`${H.title} — ${ticket.no}-BILET`, (y += 6), 12, "bold");
     y += 9;
     font(11, "bold");
     doc.text("Talaba (F.I.Sh.):", P.l, y);
@@ -105,14 +108,14 @@ export async function downloadExamSheets({ students, tickets: given = null, maxT
   function gradeLine(y) {
     font(10);
     doc.text("Ball: ________", P.l, y);
-    doc.text(clean(`O'qituvchi: ______________ ${COURSE.teacher}`), P.w - P.r, y, { align: "right" });
+    doc.text(clean(`O'qituvchi: ______________ ${header?.author || COURSE.teacher}`), P.w - P.r, y, { align: "right" });
   }
 
   doc.save(fileName || `${kind.toLowerCase().replace(/\s+/g, "-")}-varaqlar-${students.length}-talaba.pdf`);
 }
 
 /** Biletlar PDF: har bir bilet alohida varaqda, ism-familiya uchun bo'sh joy bilan (talaba o'zi yozadi). */
-export function downloadTicketsPdf({ tickets: given = null, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "", fileName = "" }) {
+export function downloadTicketsPdf({ tickets: given = null, maxTopic = 14, pages = 2, kind = "Oraliq nazorat", date = "", fileName = "", header = null }) {
   const tickets = given?.length ? given : buildTickets(maxTopic).tickets;
-  return downloadExamSheets({ students: tickets.map(() => ({ name: "", group: "" })), tickets, maxTopic, pages, kind, date, fileName: fileName || `${kind.toLowerCase().replace(/\s+/g, "-")}-biletlar-1-${maxTopic}-mavzu.pdf` });
+  return downloadExamSheets({ students: tickets.map(() => ({ name: "", group: "" })), tickets, maxTopic, pages, kind, date, header, fileName: fileName || `${kind.toLowerCase().replace(/\s+/g, "-")}-biletlar-1-${maxTopic}-mavzu.pdf` });
 }

@@ -1,0 +1,3 @@
+docx — Word (.docx) hujjatlarini JavaScript bilan yaratish kutubxonasi (https://github.com/dolanmiu/docx).
+MIT License. Copyright (c) 2016 Dolan Miu.
+Fayl «tadbirkorlik-asoslari-sirtqi» platformasidan (public/vendor/docx/docx.js) o'zgarishsiz olingan.
