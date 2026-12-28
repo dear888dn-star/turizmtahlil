@@ -941,6 +941,9 @@ const cleanQ = (x) => x && typeof x === "object" ? {
   ...(Array.isArray(x.options) ? { options: x.options.slice(0, 6).map((o) => str(o, 600)), correct: Number.isInteger(x.correct) ? x.correct : null } : {}),
   ...(Array.isArray(x.details) ? { details: x.details.slice(0, 12).map((o) => str(o, 1000)) } : {}),
   ...(x.sub ? { sub: str(x.sub, 120) } : {}),
+  ...(x.taskId ? { taskId: str(x.taskId, 40) } : {}),
+  ...(x.variant ? { variant: Number(x.variant) || 0 } : {}),
+  ...(x.answer ? { answer: str(x.answer, 600) } : {}),
 } : null;
 
 async function listTicketSets(req) {
@@ -960,22 +963,41 @@ async function saveTicketSet(req, id) {
   const teacher = await requireTeacher(req);
   const b = await body(req);
   if (!/^[\w-]{6,40}$/.test(id)) throw new HttpError(400, "Noto'g'ri identifikator");
-  const tickets = Array.isArray(b.tickets) ? b.tickets.slice(0, 100) : [];
+  const tickets = Array.isArray(b.tickets) ? b.tickets.slice(0, 300) : [];
   if (!tickets.length) throw new HttpError(400, "Biletlar yo'q");
   const set = {
     id,
     name: str(b.name, 120) || "Biletlar",
     kind: str(b.kind, 40) || "Oraliq nazorat",
     topics: (Array.isArray(b.topics) ? b.topics : []).map(Number).filter((n) => n >= 1 && n <= 18),
-    slots: (Array.isArray(b.slots) ? b.slots : []).slice(0, 6).map((x) => str(x, 20)),
+    slots: (Array.isArray(b.slots) ? b.slots : []).slice(0, 8).map((x) => (typeof x === "string" ? { type: str(x, 20), topics: [], points: 10 } : { type: str(x?.type, 20), topics: (Array.isArray(x?.topics) ? x.topics : []).map(Number).filter((n) => n >= 1 && n <= 18), points: Math.max(0, Math.min(100, Number(x?.points) || 0)) })),
+    header: b.header && typeof b.header === "object" ? Object.fromEntries(Object.entries(b.header).slice(0, 20).map(([k, v]) => [str(k, 30), str(v, 300)])) : null,
+    options: b.options && typeof b.options === "object" ? { perPage: Number(b.options.perPage) || 2, noRepeat: b.options.noRepeat !== false, newAlpha: b.options.newAlpha !== false } : null,
+    excluded: (Array.isArray(b.excluded) ? b.excluded : []).slice(0, 2000).map((x) => str(x, 80)),
     distinct: b.distinct !== false,
     seed: str(b.seed, 40),
-    tickets: tickets.map((t, i) => ({ no: i + 1, questions: (Array.isArray(t.questions) ? t.questions : []).slice(0, 6).map(cleanQ) })),
+    tickets: tickets.map((t, i) => ({ no: i + 1, questions: (Array.isArray(t.questions) ? t.questions : []).slice(0, 8).map(cleanQ) })),
     author: teacher.name,
     updatedAt: new Date().toISOString(),
   };
   await db().set(ticketSetKey(id), set);
   return json({ ok: true, id, updatedAt: set.updatedAt });
+}
+
+// Konstruktorning joriy holati (shablon va oxirgi biletlar) — o'qituvchi hisobida, boshqa qurilmada ochish uchun
+async function getTicketDraft(req) {
+  const user = await requireTeacher(req);
+  const d = await db().get(`tickettpl/${user.id}`);
+  return json({ data: d?.data ?? null, savedAt: d?.savedAt ?? null });
+}
+async function putTicketDraft(req) {
+  const user = await requireTeacher(req);
+  const b = await body(req);
+  if (!b || typeof b.data !== "object" || b.data === null) throw new HttpError(400, "Ma'lumot topilmadi");
+  if (JSON.stringify(b.data).length > 600_000) throw new HttpError(413, "Shablon hajmi juda katta");
+  const savedAt = new Date().toISOString();
+  await db().set(`tickettpl/${user.id}`, { data: b.data, savedAt });
+  return json({ ok: true, savedAt });
 }
 
 async function deleteTicketSet(req, id) {
@@ -1647,7 +1669,7 @@ function describeError(err) {
 
 // Platforma versiyasi — /api/health da ko'rinadi: saytga qaysi versiya chiqqanini tekshirish uchun.
 // Har bir muhim yangilanishda sanani va qisqa nomni yangilang.
-export const APP_VERSION = "2026-12-26b · bilet konstruktori, Chjkm va kasrli model tuzatildi, kitob formulalari va imlosi tuzatildi, Live oson/murakkab, biletlar PDF, nazorat varaqlari, biletlar, yakuniy test qayta ko'rildi, fayllar panelda, bankda faqat savollar, yakuniy test 500, yozma savollar, savollar banki himoyasi, mustaqil ish koeffitsientlari, zaxira nusxa, Live savollar banki, variantlar, baholar jurnali, PDF";
+export const APP_VERSION = "2026-12-28 · bilet konstruktori kengaytirildi, bilet konstruktori, Chjkm va kasrli model tuzatildi, kitob formulalari va imlosi tuzatildi, Live oson/murakkab, biletlar PDF, nazorat varaqlari, biletlar, yakuniy test qayta ko'rildi, fayllar panelda, bankda faqat savollar, yakuniy test 500, yozma savollar, savollar banki himoyasi, mustaqil ish koeffitsientlari, zaxira nusxa, Live savollar banki, variantlar, baholar jurnali, PDF";
 
 async function health() {
   const checks = { version: APP_VERSION, blobs: "tekshirilmoqda", jwtSecret: process.env.JWT_SECRET ? "o'rnatilgan" : "avtomatik (omborda)", teacherCode: process.env.TEACHER_CODE ? "o'rnatilgan" : "o'rnatilmagan", ai: provider() ? `${provider()} (${modelName()})` : "demo-rejim", node: process.version, platform: process.env.CF_PAGES ? "Cloudflare" : "Netlify / Node" };
@@ -1990,6 +2012,8 @@ const routes = [
   ["GET", /^admin\/gradebook$/, adminGradebook],
   ["GET", /^admin\/selfstudy-weights$/, getWeights],
   ["PUT", /^admin\/selfstudy-weights$/, saveWeights],
+  ["GET", /^admin\/ticket-draft$/, getTicketDraft],
+  ["PUT", /^admin\/ticket-draft$/, putTicketDraft],
   ["GET", /^admin\/ticket-sets$/, listTicketSets],
   ["GET", /^admin\/ticket-sets\/([\w-]+)$/, getTicketSet],
   ["PUT", /^admin\/ticket-sets\/([\w-]+)$/, saveTicketSet],

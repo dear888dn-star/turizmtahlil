@@ -205,3 +205,8 @@ button.tb-pick { text-align: left; cursor: pointer; font: inherit; display: bloc
 button.tb-pick:hover:not(:disabled) { outline: 2px solid var(--primary); }
 .tb-pick-in { opacity: 0.55; cursor: default; }
 .tb-pick-q { display: block; margin-top: 6px; line-height: 1.45; }
+.tb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 14px; }
+.tb-slot-card { padding: 10px 12px; }
+.tb-bank { max-height: 50vh; overflow: auto; }
+.tb-bank-q { align-items: flex-start; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border, #e5e9f0); }
+.tb-bank-q input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 3px; }
