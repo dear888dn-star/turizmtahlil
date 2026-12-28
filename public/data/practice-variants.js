@@ -388,17 +388,17 @@ const V = {
     },
     tasks: {
       "p12-1": {
-        text: (p) => `Joriy aktivlar ${f0(p.CA)} mln, joriy majburiyatlar ${f0(p.CL)} mln so'm.`,
+        text: (p) => `Joriy aktivlar ${f0(p.CA)} mln, joriy majburiyatlar ${f0(p.CL)} mln so'm. Joriy likvidlik (qoplash) koeffitsiyentini toping.`,
         values: (p) => [p.CA / p.CL],
         solution: (p) => `${f0(p.CA)} / ${f0(p.CL)} = ${f2(p.CA / p.CL)} (tavsiya ≥ 1,5–2).`,
       },
       "p12-2": {
-        text: (p) => `Pul ${f0(p.Cash)} mln, debitorlik ${f0(p.Deb)} mln (shundan muddati o'tgan ${f0(p.Over)} mln), joriy majburiyatlar ${f0(p.CL)} mln so'm. Kitobdagi formula bo'yicha toping.`,
+        text: (p) => `Pul ${f0(p.Cash)} mln, debitorlik ${f0(p.Deb)} mln (shundan muddati o'tgan ${f0(p.Over)} mln), joriy majburiyatlar ${f0(p.CL)} mln so'm. Tez likvidlik koeffitsiyentini kitobdagi formula bo'yicha toping.`,
         values: (p) => [(p.Cash + p.Deb - p.Over) / p.CL],
         solution: (p) => `(${f0(p.Cash)} + ${f0(p.Deb)} − ${f0(p.Over)}) / ${f0(p.CL)} = ${f3((p.Cash + p.Deb - p.Over) / p.CL)} (tavsiya ≈ 0,7–1).`,
       },
       "p12-3": {
-        text: (p) => `Pul mablag'lari ${f0(p.Cash)} mln, joriy majburiyatlar ${f0(p.CL)} mln so'm.`,
+        text: (p) => `Pul mablag'lari ${f0(p.Cash)} mln, joriy majburiyatlar ${f0(p.CL)} mln so'm. Absolyut likvidlik koeffitsiyentini toping.`,
         values: (p) => [p.Cash / p.CL],
         solution: (p) => `${f0(p.Cash)} / ${f0(p.CL)} = ${f3(p.Cash / p.CL)} (tavsiya 0,2–0,25).`,
       },
@@ -417,12 +417,12 @@ const V = {
     },
     tasks: {
       "p13-1": {
-        text: (p) => `Sof tushum ${f0(p.Rev)} mln, tannarx ${f0(p.Cost)} mln; sotish xarajatlari ${f0(p.Sell)} mln, ma'muriy xarajatlar ${f0(p.Adm)} mln, boshqa operatsion daromadlar ${f0(p.Oth)} mln so'm.`,
+        text: (p) => `Sof tushum ${f0(p.Rev)} mln, tannarx ${f0(p.Cost)} mln; sotish xarajatlari ${f0(p.Sell)} mln, ma'muriy xarajatlar ${f0(p.Adm)} mln, boshqa operatsion daromadlar ${f0(p.Oth)} mln so'm. Yalpi foyda va asosiy faoliyat foydasini toping.`,
         values: (p) => [p.Rev - p.Cost, p.Rev - p.Cost - p.Sell - p.Adm + p.Oth],
         solution: (p) => `${f0(p.Rev)} − ${f0(p.Cost)} = ${f0(p.Rev - p.Cost)}; ${f0(p.Rev - p.Cost)} − ${f0(p.Sell)} − ${f0(p.Adm)} + ${f0(p.Oth)} = ${f0(p.Rev - p.Cost - p.Sell - p.Adm + p.Oth)} mln so'm.`,
       },
       "p13-2": {
-        text: (p) => `Asosiy faoliyat foydasi ${f0(p.Rev - p.Cost - p.Sell - p.Adm + p.Oth)} mln; moliyaviy faoliyat natijasi ${sgn(p.Fin, 0)} mln; boshqa (favqulodda) natija ${sgn(p.Ext, 0)} mln; foyda solig'i 15%.`,
+        text: (p) => `Asosiy faoliyat foydasi ${f0(p.Rev - p.Cost - p.Sell - p.Adm + p.Oth)} mln; moliyaviy faoliyat natijasi ${sgn(p.Fin, 0)} mln; boshqa (favqulodda) natija ${sgn(p.Ext, 0)} mln; foyda solig'i 15%. Soliqdan oldingi foydani, foyda solig'ini va sof foydani toping.`,
         values: (p) => {
           const b = p.Rev - p.Cost - p.Sell - p.Adm + p.Oth + p.Fin + p.Ext;
           return [b, b * 0.15, b * 0.85];
@@ -458,7 +458,7 @@ const V = {
     },
     tasks: {
       "p14-1": {
-        text: (p) => `Yalpi mahsulot ${f0(p.M)} mln, sarflangan ishlab chiqarish vositalari ${f0(p.c)} mln so'm.`,
+        text: (p) => `Yalpi mahsulot ${f0(p.M)} mln, sarflangan ishlab chiqarish vositalari ${f0(p.c)} mln so'm. Yalpi daromadni toping.`,
         values: (p) => [p.M - p.c],
         solution: (p) => `YD = M − c = ${f0(p.M)} − ${f0(p.c)} = ${f0(p.M - p.c)} mln so'm (= v + m).`,
       },
@@ -494,12 +494,12 @@ const V = {
     },
     tasks: {
       "p15-1": {
-        text: (p) => `Sof foyda ${f0(p.NP1)} mln, xizmatlar tannarxi ${f0(p.Cost)} mln so'm.`,
+        text: (p) => `Sof foyda ${f0(p.NP1)} mln, xizmatlar tannarxi ${f0(p.Cost)} mln so'm. Faoliyat rentabelligini (%) toping.`,
         values: (p) => [pct(p.NP1, p.Cost)],
         solution: (p) => `${f0(p.NP1)} / ${f0(p.Cost)} × 100 = ${f2(pct(p.NP1, p.Cost))}%.`,
       },
       "p15-2": {
-        text: (p) => `Sof foyda ${f0(p.NP)} mln, sof tushum ${f0(p.Rev)} mln, jami aktivlar ${f0(p.TA)} mln, o'z kapitalining o'rtacha qiymati ${f0(p.EQ)} mln so'm.`,
+        text: (p) => `Sof foyda ${f0(p.NP)} mln, sof tushum ${f0(p.Rev)} mln, jami aktivlar ${f0(p.TA)} mln, o'z kapitalining o'rtacha qiymati ${f0(p.EQ)} mln so'm. Sotish (ROS), aktivlar (ROA) va o'z kapitali (ROE) rentabelligini toping.`,
         values: (p) => [pct(p.NP, p.Rev), pct(p.NP, p.TA), pct(p.NP, p.EQ)],
         solution: (p) => `${f0(p.NP)} / ${f0(p.Rev)} = ${f2(pct(p.NP, p.Rev))}%; ${f0(p.NP)} / ${f0(p.TA)} = ${f2(pct(p.NP, p.TA))}%; ${f0(p.NP)} / ${f0(p.EQ)} = ${f2(pct(p.NP, p.EQ))}%. ROE > ROA — moliyaviy leverej ijobiy ishlayapti.`,
       },
@@ -521,7 +521,7 @@ const V = {
     },
     tasks: {
       "p16-1": {
-        text: (p) => `Tushum ${f1(p.Rev)} ming so'm, o'zgaruvchan xarajat ${f1(p.Var)} ming, doimiy xarajat ${f1(p.Fix)} ming so'm.`,
+        text: (p) => `Tushum ${f1(p.Rev)} ming so'm, o'zgaruvchan xarajat ${f1(p.Var)} ming, doimiy xarajat ${f1(p.Fix)} ming so'm. Marjinal daromad va foydani toping.`,
         values: (p) => [p.Rev - p.Var, p.Rev - p.Var - p.Fix],
         solution: (p) => `Md = ${f1(p.Rev)} − ${f1(p.Var)} = ${f1(p.Rev - p.Var)}; F = ${f1(p.Rev - p.Var)} − ${f1(p.Fix)} = ${f1(p.Rev - p.Var - p.Fix)}.`,
       },
@@ -550,7 +550,7 @@ const V = {
         },
       },
       "p16-4": {
-        text: (p) => `Turpaket narxi ${f0(p.price * 1e6)} so'm, o'zgaruvchan xarajat ${f0((p.price - p.m) * 1e6)} so'm, mavsumiy doimiy xarajat ${f2(p.N * p.m)} mln so'm. Zararsizlik turistlar soni va ${f2(p.K * p.m)} mln maqsadli foyda uchun turistlar soni.`,
+        text: (p) => `Turpaket narxi ${f0(p.price * 1e6)} so'm, o'zgaruvchan xarajat ${f0((p.price - p.m) * 1e6)} so'm, mavsumiy doimiy xarajat ${f2(p.N * p.m)} mln so'm. Zararsizlik nuqtasini (turistlar soni) va ${f2(p.K * p.m)} mln so'm maqsadli foyda olish uchun zarur turistlar sonini toping.`,
         values: (p) => [p.N, p.N + p.K],
         solution: (p) => `Bir turistdan marjinal daromad ${f2(p.m)} mln; ${f2(p.N * p.m)} / ${f2(p.m)} = ${f0(p.N)} turist; (${f2(p.N * p.m)} + ${f2(p.K * p.m)}) / ${f2(p.m)} = ${f0(p.N + p.K)} turist.`,
       },
@@ -567,7 +567,7 @@ const V = {
     },
     tasks: {
       "p17-1": {
-        text: (p) => `Balans jami ${f0(p.AA + p.LTA)}; jami jalb qilingan mablag' ${f0(p.Maj)}; qisqa muddatli ${f0(p.QM)}; uzoq muddatli ${f0(p.UM)} mln so'm.`,
+        text: (p) => `Balans jami ${f0(p.AA + p.LTA)}; jami jalb qilingan mablag'lar ${f0(p.Maj)}, shundan qisqa muddatli kreditlar ${f0(p.QM)}, uzoq muddatli kreditlar ${f0(p.UM)} mln so'm. Umumiy, qisqa muddatli va uzoq muddatli to'planish koeffitsiyentlarini toping.`,
         values: (p) => [p.Maj / (p.AA + p.LTA), p.QM / (p.AA + p.LTA), p.UM / (p.AA + p.LTA)],
         solution: (p) => {
           const b = p.AA + p.LTA;
@@ -575,17 +575,17 @@ const V = {
         },
       },
       "p17-2": {
-        text: (p) => `Aylanma aktivlar ${f0(p.AA)} mln, uzoq muddatli aktivlar ${f0(p.LTA)} mln so'm (qisqa muddatli ${f0(p.QM)}, uzoq muddatli ${f0(p.UM)}).`,
+        text: (p) => `Aylanma aktivlar ${f0(p.AA)} mln, uzoq muddatli aktivlar ${f0(p.LTA)} mln; qisqa muddatli kreditlar ${f0(p.QM)} mln, uzoq muddatli kreditlar ${f0(p.UM)} mln so'm. Qisqa muddatli kreditlarning aylanma aktivlarga va uzoq muddatli kreditlarning uzoq muddatli aktivlarga nisbatini toping.`,
         values: (p) => [p.QM / p.AA, p.UM / p.LTA],
         solution: (p) => `${f0(p.QM)} / ${f0(p.AA)} = ${f3(p.QM / p.AA)}; ${f0(p.UM)} / ${f0(p.LTA)} = ${f3(p.UM / p.LTA)}.`,
       },
       "p17-3": {
-        text: (p) => `Jami majburiyat ${f0(p.Maj)} mln, uzoq muddatli qismi ${f0(p.UM)} mln, aylanma aktivlar ${f0(p.AA)} mln so'm.`,
+        text: (p) => `Jami majburiyat ${f0(p.Maj)} mln, uzoq muddatli qismi ${f0(p.UM)} mln, aylanma aktivlar ${f0(p.AA)} mln so'm. Aylanma aktivlarni moliyalashtirayotgan qisqa muddatli tashqi mablag' summasini va uning aylanma aktivlardagi ulushini toping.`,
         values: (p) => [p.Maj - p.UM, (p.Maj - p.UM) / p.AA],
         solution: (p) => `${f0(p.Maj)} − ${f0(p.UM)} = ${f0(p.Maj - p.UM)}; ${f0(p.Maj - p.UM)} / ${f0(p.AA)} = ${f3((p.Maj - p.UM) / p.AA)}.`,
       },
       "p17-4": {
-        text: (p) => `Firma ${f0(p.Loan)} mln so'm kreditni Markaziy bank asosiy stavkasi (14%) + ${f1(p.mg)} foiz punkt marja bilan oldi. Yillik foiz xarajati va foyda solig'i (15%) tejalgandan keyingi samarali stavka.`,
+        text: (p) => `Firma ${f0(p.Loan)} mln so'm kreditni Markaziy bank asosiy stavkasi (14%) + ${f1(p.mg)} foiz punkt marja bilan oldi. Yillik foiz xarajatini va foyda solig'i (15%) tejalishini hisobga olgan samarali stavkani toping.`,
         values: (p) => [(p.Loan * (14 + p.mg)) / 100, (14 + p.mg) * 0.85],
         solution: (p) => `Stavka 14% + ${f1(p.mg)}% = ${f1(14 + p.mg)}%; ${f0(p.Loan)} × ${f1(14 + p.mg)}% = ${f1((p.Loan * (14 + p.mg)) / 100)} mln; samarali stavka ${f1(14 + p.mg)}% × (1 − 0,15) = ${f2((14 + p.mg) * 0.85)}%.`,
       },
@@ -609,27 +609,27 @@ const V = {
     },
     tasks: {
       "p18-1": {
-        text: (p) => `Reja bo'yicha ${f0(p.Pl)} xodim, haqiqatda ${f0(p.Ac)}; ishchilar reja ${f0(p.WPl)}, haqiqat ${f0(p.WAc)}.`,
+        text: (p) => `Reja bo'yicha ${f0(p.Pl)} xodim, haqiqatda ${f0(p.Ac)}; ishchilar reja ${f0(p.WPl)}, haqiqat ${f0(p.WAc)}. Jami xodimlar va ishchilar bilan ta'minlanish darajasini (%) toping.`,
         values: (p) => [pct(p.Ac, p.Pl), pct(p.WAc, p.WPl)],
         solution: (p) => `${f0(p.Ac)} / ${f0(p.Pl)} = ${f2(pct(p.Ac, p.Pl))}% (${sgn(p.Ac - p.Pl, 0)}); ${f0(p.WAc)} / ${f0(p.WPl)} = ${f2(pct(p.WAc, p.WPl))}% (${sgn(p.WAc - p.WPl, 0)}).`,
       },
       "p18-2": {
-        text: (p) => `O'rtacha xodimlar soni ${f0(p.Avg)}. O'z xohishi bilan ${f0(p.Vol)}, intizom buzilishi sababli ${f0(p.Dis)} xodim ketgan.`,
+        text: (p) => `O'rtacha xodimlar soni ${f0(p.Avg)}. O'z xohishi bilan ${f0(p.Vol)}, intizom buzilishi sababli ${f0(p.Dis)} xodim ketgan. Qo'nimsizlik koeffitsiyentini toping.`,
         values: (p) => [pct(p.Vol + p.Dis, p.Avg)],
         solution: (p) => `(${f0(p.Vol)} + ${f0(p.Dis)}) / ${f0(p.Avg)} = ${f2(pct(p.Vol + p.Dis, p.Avg))}%.`,
       },
       "p18-3": {
-        text: (p) => `Reja: ${f0(p.W0)} ishchi × ${f0(p.D0)} kun × ${f1(p.H0)} soat. Haqiqat: ${f0(p.W1)} ishchi × ${f0(p.D1)} kun × ${f1(p.H1)} soat.`,
+        text: (p) => `Reja: ${f0(p.W0)} ishchi × ${f0(p.D0)} kun × ${f1(p.H0)} soat. Haqiqat: ${f0(p.W1)} ishchi × ${f0(p.D1)} kun × ${f1(p.H1)} soat. Rejadagi va haqiqiy ish vaqti fondini hamda ular orasidagi farqni (soat) toping.`,
         values: (p) => [p.W0 * p.D0 * p.H0, p.W1 * p.D1 * p.H1, p.W1 * p.D1 * p.H1 - p.W0 * p.D0 * p.H0],
         solution: (p) => `${f0(p.W0)} × ${f0(p.D0)} × ${f1(p.H0)} = ${f1(p.W0 * p.D0 * p.H0)}; ${f0(p.W1)} × ${f0(p.D1)} × ${f1(p.H1)} = ${f1(p.W1 * p.D1 * p.H1)}; farq ${sgn(p.W1 * p.D1 * p.H1 - p.W0 * p.D0 * p.H0, 1)} soat.`,
       },
       "p18-4": {
-        text: (p) => `Xizmat hajmi ${f0(p.Q0)} mln, xodimlar ${f0(p.X0)} kishi; keyingi yil ${f0(p.Q1)} mln va ${f0(p.X1)} kishi.`,
+        text: (p) => `Xizmat hajmi ${f0(p.Q0)} mln, xodimlar ${f0(p.X0)} kishi; keyingi yil ${f0(p.Q1)} mln va ${f0(p.X1)} kishi. Har ikki yil uchun bir xodimning mehnat unumdorligini va uning o'sishini (%) toping.`,
         values: (p) => [p.Q0 / p.X0, p.Q1 / p.X1, (p.Q1 / p.X1 / (p.Q0 / p.X0)) * 100 - 100],
         solution: (p) => `${f0(p.Q0)} / ${f0(p.X0)} = ${f2(p.Q0 / p.X0)}; ${f0(p.Q1)} / ${f0(p.X1)} = ${f2(p.Q1 / p.X1)}; ${f2(p.Q1 / p.X1)} / ${f2(p.Q0 / p.X0)} = ${f2((p.Q1 / p.X1 / (p.Q0 / p.X0)) * 100)}% (o'sish ${f2((p.Q1 / p.X1 / (p.Q0 / p.X0)) * 100 - 100)}%).`,
       },
       "p18-5": {
-        text: (p) => `Bir xodim unumdorligi = ishchilar ulushi × bir ishchi unumdorligi. Ulush ${f0(p.s0 * 100)}% → ${f0(p.s1 * 100)}%, bir ishchi unumdorligi ${f0(p.w0)} → ${f0(p.w1)} mln so'm.`,
+        text: (p) => `Bir xodim unumdorligi = ishchilar ulushi × bir ishchi unumdorligi. Ulush ${f0(p.s0 * 100)}% → ${f0(p.s1 * 100)}%, bir ishchi unumdorligi ${f0(p.w0)} → ${f0(p.w1)} mln so'm. Zanjirli almashtirish usulida har bir omil ta'sirini va jami o'zgarishni toping.`,
         values: (p) => [(p.s1 - p.s0) * p.w0, p.s1 * (p.w1 - p.w0), p.s1 * p.w1 - p.s0 * p.w0],
         solution: (p) => `${f2(p.s0)} × ${f0(p.w0)} = ${f1(p.s0 * p.w0)}; ${f2(p.s1)} × ${f0(p.w0)} = ${f1(p.s1 * p.w0)} (${sgn((p.s1 - p.s0) * p.w0, 1)}); ${f2(p.s1)} × ${f0(p.w1)} = ${f1(p.s1 * p.w1)} (${sgn(p.s1 * (p.w1 - p.w0), 1)}); jami ${sgn(p.s1 * p.w1 - p.s0 * p.w0, 1)} mln so'm.`,
       },
