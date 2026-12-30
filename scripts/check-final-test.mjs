@@ -34,7 +34,8 @@ for (const x of FINAL_TEST) {
 const byTopic = {};
 for (const x of FINAL_TEST) byTopic[x.topic] = (byTopic[x.topic] || 0) + 1;
 const counts = Object.values(byTopic);
-if (Math.max(...counts) - Math.min(...counts) > 1) err(`Mavzular bo'yicha muvozanat buzilgan: ${JSON.stringify(byTopic)}`);
+// Mavzular orasidagi farq ≤ 8: javobni ochib qo'yadigan ta'rif savollari olinmagani uchun mavzular 25–32 oralig'ida
+if (Math.max(...counts) - Math.min(...counts) > 8) err(`Mavzular bo'yicha muvozanat buzilgan: ${JSON.stringify(byTopic)}`);
 const pos = [0, 1, 2, 3].map((i) => FINAL_TEST.filter((x) => x.correct === i).length);
 if (Math.max(...pos) - Math.min(...pos) > 10) err(`To'g'ri javob harflari muvozanatsiz: ${pos}`);
 

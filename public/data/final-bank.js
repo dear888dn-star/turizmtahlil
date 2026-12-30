@@ -70,7 +70,7 @@ export const isTest = (x) => Array.isArray(x.options) && Number.isInteger(x.corr
 // Faqat savollar bankidagi test shaklidagi savollardan tanlanadi (scripts/check-final-test.mjs tekshiradi).
 // Kiritilmaydi: amaliy masalalardan olingan ko'p bosqichli hisob-kitob savollari (kalkulyatorsiz yechib bo'lmaydi),
 // «… masalasida qaysi formula» savollari (masala matnisiz mantiqsiz) va quyidagi ro'yxatdagi savollar.
-// Atama savollari: har bir atamadan bittasi («atama → ta'rif» va «ta'rif → atama» navbatma-navbat).
+// Atama savollari: har bir atamadan bittasi, faqat «Qaysi tushuncha ta'rifi» shaklida.
 // To'g'ri javob o'rni A/B/C/D bo'yicha teng taqsimlanadi («hammasi», «barcha» kabi variantli savollardan tashqari).
 export const FINAL_TEST_SIZE = 500;
 const KEEP_ORDER = /barcha|hammasi|yuqoridagi|hech biri|to'g'ri javob yo'q|a va b|b va c/i;
@@ -95,17 +95,34 @@ function selectTests(size) {
   for (const t of topics) {
     const gl = tests.filter((x) => x.topic === t && x.sub === "Atama (glossariy)");
     const terms = [...new Set(gl.map(termOf))];
-    terms.forEach((term, i) => {
+    terms.forEach((term) => {
       const pair = gl.filter((x) => termOf(x) === term);
-      const want = i % 2 === 0 ? (x) => /— bu…$/.test(x.q) : (x) => !/— bu…$/.test(x.q);
-      const first = pair.find(want) || pair[0];
+      // Faqat «ta'rif → atama» shakli: variantlarda boshqa atamalarning ta'riflari ko'rinmaydi,
+      // shuning uchun bir savol boshqasining javobini aytib qo'ymaydi
+      const first = pair.find((x) => !/— bu…$/.test(x.q));
       for (const x of pair) prio.set(x.id, x === first ? 1 : 2);
     });
+  }
+  // Ta'rif savoli boshqa test savolining javobini ochib qo'ymasin: atama shu mavzudagi oddiy test savolida
+  // yoki uning to'g'ri javobida uchrasa, bu ta'rif savoli olinmaydi (o'zak bo'yicha solishtiriladi)
+  const norm = (s) => String(s).toLowerCase().replace(/[“”«»"'‘’ʻʼ]/g, "").replace(/\s+/g, " ").trim();
+  const esc = (w) => w.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  // Atama variantlari: to'liq nomi, qavssiz nomi va qavs ichidagi qisqartmasi (masalan «ROS»); har so'z o'zagi bo'yicha
+  const patterns = (term) => {
+    const t = norm(term);
+    const parts = [t.replace(/\(.*?\)/g, "").trim(), ...[...t.matchAll(/\(([^)]+)\)/g)].map((m) => m[1])].filter((x) => x.length >= 3 && x.length < 40);
+    return parts.map((p) => new RegExp("(^|[^a-z])" + p.split(" ").map((w) => esc(w.slice(0, Math.max(4, w.length - 3)))).join("\\S*\\s+") + "", "i"));
+  };
+  const base = tests.filter((x) => x.type === "test" || x.sub === "Qo'shimcha test");
+  for (const x of tests) {
+    if (prio.get(x.id) !== 1) continue;
+    const re = patterns(termOf(x));
+    if (base.some((b) => b.topic === x.topic && re.some((r) => r.test(norm(b.q)) || r.test(norm(b.options[b.correct]))))) prio.set(x.id, 4);
   }
   const p = (x) => (x.type === "test" || x.sub === "Qo'shimcha test" ? 0 : prio.get(x.id) ?? 3);
   const picked = tests.filter((x) => p(x) === 0);
   // Bir atamaning ikkinchi yo'nalishi (p = 2) olinmaydi — bitta atama testda bir marta
-  const queues = new Map(topics.map((t) => [t, tests.filter((x) => x.topic === t && (p(x) === 1 || p(x) === 3)).sort((a, b) => p(a) - p(b))]));
+  const queues = new Map(topics.map((t) => [t, tests.filter((x) => x.topic === t && [1, 3, 4].includes(p(x))).sort((a, b) => p(a) - p(b))]));
   const count = new Map(topics.map((t) => [t, picked.filter((x) => x.topic === t).length]));
   while (picked.length < size) {
     const t = topics.filter((t) => queues.get(t).length).sort((a, b) => count.get(a) - count.get(b) || a - b)[0];

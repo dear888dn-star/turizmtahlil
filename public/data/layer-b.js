@@ -24,7 +24,7 @@ export const LAYER_B = {
       Q("Debitorlik qarzi nima?", ["Korxonaning boshqalarga qarzi", "Boshqalarning korxonaga qarzi", "Ustav kapitali", "Bank krediti"], 1),
       Q("Debitorlik 4 200, muddati o'tgani 1 260 mln. Ulushi?", ["30%", "33%", "70%", "3,3%"], 0),
       Q("Kreditorlik/debitorlik nisbati 1 dan katta bo'lsa…", ["Firma oladiganidan ko'proq qarzdor", "Firma moliyaviy mustaqil", "Debitorlik ortiqcha", "Hech qanday ma'no yo'q"], 0),
-      Q("Debitorlik 4 200, jami aktivlar 15 000. Sarmoya immobilizatsiyasi?", ["0,28", "0,525", "3,57", "28"], 0),
+      Q("Debitorlik 4 200, jami aktivlar 15 000. Sarmoya immobilizatsiyasi?", ["0,28", "0,525", "3,57", "2,8"], 0),
       Q("Tushum 25 200, o'rtacha debitorlik 4 200 mln. Aylanish davri (360 kun)?", ["6 kun", "60 kun", "36 kun", "600 kun"], 1),
       Q("Debitorlikni kamaytirishning samarali chorasi qaysi?", ["To'lov muddatini uzaytirish", "Oldindan to'lov va muddatidan oldin to'lovga chegirma", "Shartnomasiz ishlash", "Kreditorlikni oshirish"], 1),
     ],
@@ -53,7 +53,7 @@ export const LAYER_B = {
       Q("Bank kreditini olish qaysi oqim?", ["Operatsion kirim", "Investitsion kirim", "Moliyaviy kirim", "Moliyaviy chiqim"], 2),
       Q("Operatsion +200, investitsion −250, moliyaviy +220 mln. Jami sof pul oqimi?", ["+170", "+670", "−30", "+420"], 0),
       Q("Pul oqimi koeffitsiyenti (kirim/chiqim) 1 dan kichik bo'lsa…", ["Chiqim kirimdan ko'p — pul qoldig'i kamayadi", "Korxona juda foydali", "Investitsiya yo'q", "Ahamiyatsiz"], 0),
-      Q("MHXS (IAS 7) bo'yicha pul oqimlari nechta guruhga bo'linadi?", ["2", "3", "4", "5"], 1),
+      Q("MHXS (IAS 7) bo'yicha bankdan olingan kredit qaysi faoliyat pul oqimiga kiradi?", ["Operatsion", "Investitsion", "Moliyaviy", "Hech biriga"], 2),
       Q("Sof sotish 1 200, real pul tushumi 1 050 mln. Tushish koeffitsiyenti?", ["0,875", "1,14", "150", "0,125"], 0),
     ],
     selfStudy: [
@@ -94,7 +94,7 @@ export const LAYER_B = {
     icon: "📊",
     title: "Moliyaviy natijalar tahlili",
     glossary: [
-      G("Sof tushum", "Sotishdan tushgan pul tushumidan QQS va aksizlar chegirilgan summa."),
+      G("Sof tushum", "Sotishdan tushgan tushumdan QQS, aksizlar va chegirmalar ayirilgan summa."),
       G("Yalpi foyda", "Sof tushum − Sotilgan xizmatlar tannarxi."),
       G("Davr xarajatlari", "Sotish, ma'muriy va boshqa operatsion xarajatlar; yalpi foydadan chegiriladi."),
       G("Asosiy faoliyat foydasi", "Yalpi foyda − Davr xarajatlari + Boshqa operatsion daromadlar."),
@@ -112,7 +112,7 @@ export const LAYER_B = {
       Q("Yalpi foyda 1 400, sotish xarajatlari 280, ma'muriy 210, boshqa daromad 90. Asosiy faoliyat foydasi?", ["1 000", "910", "1 190", "820"], 0),
       Q("2026-yilda foyda solig'ining asosiy stavkasi?", ["12%", "15%", "20%", "7,5%"], 1),
       Q("Moliyaviy natijalarni tahlil qilishning asosiy manbai?", ["Kadrlar hisoboti", "Moliyaviy natijalar to'g'risidagi hisobot", "Statistik byulleten", "Bank ko'chirmasi"], 1),
-      Q("Tushum 124% ga, tannarx 119,5% ga o'sdi. Yalpi marja…", ["Yaxshilangan", "Yomonlashgan", "O'zgarmagan", "Aniqlab bo'lmaydi"], 0),
+      Q("Tushumning o'sish sur'ati 124%, tannarxniki 119,5%. Yalpi marja…", ["Yaxshilangan", "Yomonlashgan", "O'zgarmagan", "Aniqlab bo'lmaydi"], 0),
     ],
     selfStudy: [
       { id: "t13-s1", title: "Moliyaviy natijalar blok-sxemasi", type: "Ijodiy ish", description: "“Tushum → sof tushum → yalpi foyda → asosiy faoliyat → soliqdan oldin → sof foyda” ko'rinishidagi blok-sxemani real yoki shartli raqamlar bilan tayyorlang (Canva, PowerPoint)." },
@@ -213,7 +213,7 @@ export const LAYER_B = {
       G("Xarajatlar darajasi", "Xarajatlarning sof tushumga nisbati (%); 1 so'm tushumga qancha xarajat to'g'ri kelishini ko'rsatadi."),
       G("Qarz kapitali narxi", "Qarz uchun to'lanadigan foiz stavkasi; foiz xarajatlari foyda solig'i bazasini kamaytirgani uchun samarali stavka = stavka × (1 − foyda solig'i)."),
       G("Kreditorlikning tarkibiy koeffitsiyenti", "Kreditorlik qarzining jami jalb qilingan mablag'lardagi ulushi."),
-      G("Turistik soliq", "Joylashtirish vositalarida har bir sutka uchun undiriladigan mahalliy soliq; 2026-yil 1-sentyabrdan xorijliklar uchun BHMning 15% i."),
+      G("Turistik soliq", "Joylashtirish vositalarida har bir sutka uchun undiriladigan mahalliy soliq; stavkasi BHMga nisbatan belgilanadi, xorijliklar uchun yuqoriroq."),
     ],
     methods: [
       { type: "cluster", id: "t17-cluster", title: "Klaster: turistik firma xarajatlari", instruction: "Turistik firma xarajatlarini guruhlab klaster tuzing.", center: "Turistik firma xarajatlari", sample: ["Turpaket tannarxi (mehmonxona, transport, ovqat, gid)", "Sotish xarajatlari (reklama, OTA komissiyasi)", "Ma'muriy xarajatlar (ofis, xodimlar)", "Moliyaviy xarajatlar (kredit foizlari, kurs farqi)", "Soliqlar va yig'imlar (turistik soliq)", "Raqamli xarajatlar (CRM, sayt, bron tizimi)"] },
@@ -224,7 +224,7 @@ export const LAYER_B = {
       Q("Xarajatlar darajasi qanday hisoblanadi?", ["Xarajatlar / Sof tushum × 100", "Foyda / Xarajat", "Xarajat − Tushum", "Aktivlar / Xarajatlar"], 0),
       Q("Kredit stavkasi 18%, foyda solig'i 15%. Soliqdan keyingi samarali stavka?", ["18%", "15,3%", "3%", "33%"], 1),
       Q("Jami majburiyat 5 200, uzoq muddatli 2 700, aylanma aktivlar 6 000. Aylanma aktivlardagi tashqi mablag' ulushi?", ["0,417", "0,866", "0,45", "0,73"], 0),
-      Q("2026-yil 1-sentyabrdan xorijiy fuqarolar uchun turistik soliq bir sutka uchun qancha?", ["BHMning 15% i (66 000 so'm)", "BHMning 1% i", "1 760 so'm", "Undirilmaydi"], 0),
+      Q("Turistik soliq qanday undiriladi?", ["Joylashtirish vositasida (mehmonxonada) yashagan har bir sutka uchun", "Turpaket narxidan foiz sifatida bir marta", "Aviachipta narxiga qo'shilib", "Faqat O'zbekiston fuqarolaridan"], 0),
       Q("Kitobdagi XVII bob paragraflari amalda qaysi mavzuni yoritadi?", ["Chetdan jalb qilingan mablag'lar ko'rsatkichlarini", "Pul oqimlarini", "Nomoddiy aktivlarni", "Mehnat unumdorligini"], 0),
     ],
     selfStudy: [
