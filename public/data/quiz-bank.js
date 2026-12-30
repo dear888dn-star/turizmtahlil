@@ -8,6 +8,7 @@
 //   5) qo'shimcha nazariy savollar (EXTRA, pastda).
 import { practiceFor, fmt } from "./practice-variants.js";
 import { EXTRA2 } from "./quiz-extra.js";
+import { EXTRA3 } from "./quiz-extra3.js";
 
 const Q = (q, options, c) => ({ q, options, c });
 
@@ -255,6 +256,13 @@ export function buildBank({ num, quiz, glossary, practice }, ctx) {
     // Yakuniy nazorat uchun qo'shimcha nazariy testlar: to'g'ri javob o'rni deterministik aralashtiriladi
     ...(EXTRA2[num] || []).map((q, i) => {
       const target = (i * 3 + num) % 4;
+      const options = [...q.options];
+      [options[target], options[q.c]] = [options[q.c], options[target]];
+      return { q: q.q, options, correct: target, kind: "extra" };
+    }),
+    // Vaziyat va talqinga asoslangan testlar (to'g'ri javob ro'yxatda birinchi — o'rni aralashtiriladi)
+    ...(EXTRA3[num] || []).map((q, i) => {
+      const target = (i * 3 + num + 1) % 4;
       const options = [...q.options];
       [options[target], options[q.c]] = [options[q.c], options[target]];
       return { q: q.q, options, correct: target, kind: "extra" };
