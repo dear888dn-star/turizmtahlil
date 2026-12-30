@@ -18,8 +18,8 @@ export const EXTRA = {
     Q("Tahlil natijalari birinchi navbatda nima uchun xizmat qiladi?", ["Boshqaruv qarorlarini asoslash uchun", "Buxgalteriya yozuvlarini almashtirish uchun", "Soliq stavkasini belgilash uchun", "Narxlarni davlat tomonidan tasdiqlash uchun"], 0),
     Q("Turizm salohiyatiga nima kirmaydi?", ["Tarixiy-madaniy yodgorliklar", "Joylashtirish vositalari va infratuzilma", "Korxonaning soliq qarzi", "Tabiiy-rekreatsion resurslar"], 2),
     Q("Tahlilni tashkil qilishning birinchi bosqichi qaysi?", ["Xulosa yozish", "Boshqaruv qarorini qabul qilish", "Ko'rsatkichlarni hisoblash", "Tahlil maqsadi va obyektini aniqlash"], 3),
-    Q("Tushum 12% ga oshib, sof foyda kamaygan bo'lsa, tahlilchi birinchi navbatda nimani tekshiradi?", ["Xarajatlar (tannarx va davr xarajatlari) dinamikasini", "Xodimlarning yoshini", "Ofis manzilini", "Sayt dizaynini"], 0),
-    Q("Tahlil natijalaridan qaysi tashqi foydalanuvchi korxonaning kredit qobiliyatiga qiziqadi?", ["Korxona oshxonasi", "Bank va kreditorlar", "Turistik gid", "Mehmonxona qabulxonasi"], 1),
+    Q("Tushum 12% ga oshib, sof foyda kamaygan bo'lsa, tahlilchi birinchi navbatda nimani tekshiradi?", ["Xarajatlar (tannarx va davr xarajatlari) dinamikasini", "Ustav kapitali miqdorini", "Asosiy vositalar tarkibini", "Dividend siyosatini"], 0),
+    Q("Tahlil natijalaridan qaysi tashqi foydalanuvchi korxonaning kredit qobiliyatiga qiziqadi?", ["Turistlar (iste'molchilar)", "Bank va kreditorlar", "Raqobatchi firmalar", "Statistika organlari"], 1),
   ],
   2: [
     Q("Mutlaq farq qanday aniqlanadi?", ["Hisobot qiymati / bazis qiymat", "Hisobot qiymati − bazis qiymat", "Bazis qiymat × 100", "Hisobot qiymati + bazis qiymat"], 1),
@@ -48,7 +48,7 @@ export const EXTRA = {
   5: [
     Q("Gorizontal tahlilda qaysi ko'rsatkichlar hisoblanadi?", ["Mutlaq o'zgarish va o'sish sur'ati", "Faqat ulushlar", "Faqat rentabellik", "Faqat likvidlik"], 0),
     Q("Vertikal tahlilda modda ulushi qanday aniqlanadi?", ["Modda × balans jami", "Modda / Balans jami × 100", "Balans jami − modda", "Modda / o'tgan yil moddasi"], 1),
-    Q("Balansni iqtisodiy o'qish nimani anglatadi?", ["Balansni ovoz chiqarib o'qish", "Balansni tarjima qilish", "Moddalarni qayta raqamlash", "Balans ma'lumotlari asosida moliyaviy holat haqida xulosa chiqarish"], 3),
+    Q("Balansni iqtisodiy o'qish nimani anglatadi?", ["Balans moddalarini summasi bo'yicha tartiblash", "Balansni MHXS shakliga o'tkazish", "Balans moddalarini qayta baholash", "Balans ma'lumotlari asosida moliyaviy holat haqida xulosa chiqarish"], 3),
     Q("Debitorlik tushumdan ancha tez o'ssa, bu nimadan dalolat beradi?", ["Inkasso (undirish) intizomi bo'yicha xavfdan", "Likvidlikning keskin oshishidan", "Kapital ortiqchaligidan", "Soliq imtiyozidan"], 0),
     Q("A2 guruhiga qaysi aktivlar kiradi?", ["Pul mablag'lari", "Asosiy vositalar", "Tez sotiladigan aktivlar (qisqa muddatli debitorlik)", "Nomoddiy aktivlar"], 2),
     Q("P1 guruhiga nima kiradi?", ["Ustav kapitali", "Eng shoshilinch majburiyatlar (kreditorlik qarzi)", "Uzoq muddatli kreditlar", "Taqsimlanmagan foyda"], 1),
@@ -80,14 +80,14 @@ export const EXTRA = {
   9: [
     Q("Majburiyatlarning tarkibiy koeffitsiyenti nimani ko'rsatadi?", ["Majburiyat turining jami majburiyatlardagi ulushini", "Aktivlar rentabelligini", "Foyda o'sishini", "Xodimlar soni dinamikasini"], 0),
     Q("Uzoq muddatli majburiyatlarga misol qaysi?", ["Ish haqi bo'yicha qarz", "Yetkazib beruvchilarga qarz", "Byudjetga soliq qarzi", "3 yillik bank krediti"], 3),
-    Q("Umumiy to'planish koeffitsiyenti 0,45 bo'lsa, aktivlarning qancha qismi qarz hisobidan?", ["4,5%", "45%", "55%", "0,45%"], 1),
+    Q("Umumiy to'planish koeffitsiyenti 0,62 bo'lsa, aktivlarning qancha qismi o'z kapitali hisobidan shakllangan?", ["62%", "38%", "0,38%", "162%"], 1),
     Q("Moliyaviy leverej nima?", ["Qarz mablag'lari hisobiga o'z kapitali rentabelligini o'zgartirish samarasi", "Asosiy vositalar eskirishi", "Tushumning o'sishi", "Zaxiralar aylanishi"], 0),
     Q("Qisqa muddatli majburiyatlar ulushi keskin oshsa, birinchi navbatda nima kuzatiladi?", ["Asosiy vositalar", "Likvidlik va to'lov qobiliyati", "Nomoddiy aktivlar", "Ustav kapitali"], 1),
-    Q("Qarz mablag'larining narxi qaysi ko'rsatkichga bog'liq?", ["Xodimlar soniga", "Ofis maydoniga", "Foiz stavkasiga (Markaziy bank asosiy stavkasi + bank marjasi)", "Turistlar yoshiga"], 2),
+    Q("Qarz mablag'larining narxi qaysi ko'rsatkichga bog'liq?", ["Xodimlar soniga", "Debitorlik qarzi hajmiga", "Foiz stavkasiga (Markaziy bank asosiy stavkasi + bank marjasi)", "Amortizatsiya usuliga"], 2),
   ],
   10: [
     Q("Kreditorlik qarzi nima?", ["Korxonaning boshqalarga qarzi", "Boshqalarning korxonaga qarzi", "Ustav kapitali", "Pul qoldig'i"], 0),
-    Q("Aylanma mablag'larni immobilizatsiyalash koeffitsiyenti qanday hisoblanadi?", ["Debitorlik / Jami aktivlar", "Debitorlik / Aylanma aktivlar", "Kreditorlik / Debitorlik", "Pul / Debitorlik"], 1),
+    Q("Aylanma mablag'larni immobilizatsiyalash koeffitsiyenti qanday hisoblanadi?", ["Aylanma aktivlar / Debitorlik", "Debitorlik / Aylanma aktivlar", "Kreditorlik / Debitorlik", "Pul / Debitorlik"], 1),
     Q("Debitorlik aylanish davri qisqarishi nimani bildiradi?", ["Xaridorlar sekinroq to'lamoqda", "Qarz oshgan", "Xaridorlar tezroq to'lamoqda — ijobiy", "Tushum kamaygan"], 2),
     Q("Muddati o'tgan debitorlik ulushi oshsa, qanday xavf yuzaga keladi?", ["Qarz undirilmasligi va pul yetishmasligi xavfi", "Soliq kamayishi", "Kapital ortishi", "Xavf yo'q"], 0),
     Q("Debitorlik aylanish koeffitsiyenti qanday hisoblanadi?", ["Debitorlik / Tushum", "360 / Tushum", "Kreditorlik / Tushum", "Sof tushum / O'rtacha debitorlik"], 3),

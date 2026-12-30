@@ -27,7 +27,7 @@ export const LAYER_A = {
     tests: [
       Q("Iqtisodiy tahlilning asosiy maqsadi nima?", ["Buxgalteriya yozuvlarini yuritish", "Boshqaruv qarorlari uchun asoslangan axborot va ichki rezervlarni aniqlash", "Soliq deklaratsiyasini to'ldirish", "Reklama strategiyasini ishlab chiqish"], 1),
       Q("Tahlil obyektiga misol qaysi?", ["Ko'rsatkichlar tizimi", "Aniq turistik firma yoki uning bo'linmasi", "Tahlil usuli", "Boshqaruv qarori"], 1),
-      Q("Kitobda tahlil natijalaridan foydalanuvchi sifatida kim ko'rsatilmagan?", ["Rahbar", "Auditor", "Mulkdor", "Raqobatchi firma marketologi"], 3),
+      Q("Korxona tahlil natijalaridan qonuniy foydalanuvchilar qatoriga kim kirmaydi?", ["Rahbar", "Auditor", "Mulkdor", "Raqobatchi firma marketologi"], 3),
       Q("“Ichki rezervlar” deganda nima tushuniladi?", ["Bankdagi omonatlar", "Mavjud resurslardan yaxshiroq foydalanish hisobiga natijani oshirish imkoniyatlari", "Davlat subsidiyalari", "Ustav kapitali"], 1),
       Q("Operativ (tezkor) tahlilning afzalligi nimada?", ["Faqat yil oxirida o'tkaziladi", "Kamchiliklarni hisobot davri tugamasdan bartaraf etish imkonini beradi", "Faqat auditorlar bajaradi", "Ma'lumot talab qilmaydi"], 1),
       Q("Kitob muallifi auditorlarning tahlilni bilish darajasi haqida nima deydi?", ["Bilishi shart emas", "Buxgalterlardan ham ko'proq va puxtaroq bilishi kerak", "Faqat soliq qismini bilishi kerak", "Faqat pul oqimini bilishi kerak"], 1),
@@ -166,7 +166,7 @@ export const LAYER_A = {
       Q("P4 guruhi nimani anglatadi?", ["Kreditorlik qarzi", "Qisqa muddatli kreditlar", "Uzoq muddatli majburiyatlar", "Doimiy passivlar (xususiy kapital)"], 3),
       Q("Debitorlik 320 dan 510 ga oshdi. O'sish sur'ati qancha?", ["59,4%", "159,4%", "62,7%", "190%"], 1),
       Q("Xususiy kapital o'sish sur'ati jalb qilingan mablag'lar o'sish sur'atidan yuqori bo'lsa, bu…", ["Moliyaviy barqarorlikning mustahkamlanish belgisi", "Bankrotlik belgisi", "Likvidlikning yomonlashuvi", "Ahamiyatsiz"], 0),
-      Q("Kitobda balans tahlili necha bosqichda tavsiya etiladi?", ["3", "4", "6", "10"], 2),
+      Q("A.N. Xoliqulovning o'quv qo'llanmasida balans tahlili necha bosqichda tavsiya etiladi?", ["3", "4", "6", "10"], 2),
     ],
     selfStudy: [
       { id: "t5-s1", title: "Olti bosqichli tahlil sxemasi", type: "Ijodiy ish", description: "Balans tahlilining 6 bosqichini sxema (infografika) ko'rinishida tayyorlang va har bosqichda olinadigan natijani ko'rsating." },
@@ -224,7 +224,7 @@ export const LAYER_A = {
       Q("NA yil boshida 260, oxirida 340 mln. O'rtacha yillik qiymat?", ["300", "600", "80", "340"], 0),
       Q("NA aylanuvchanligi formulasi?", ["F / NAo'r", "Q / NAo'r", "NAo'r / Q", "D − F"], 1),
       Q("Q = 7 500, NAo'r = 300. Aylanuvchanlik?", ["2,5", "25", "250", "0,04"], 1),
-      Q("Kitobda NA tasniflash belgilariga nima kirmaydi?", ["Kelib tushish manbasi", "Foydalanish muddati", "Likvidlik darajasi", "Rangi va o'lchami"], 3),
+      Q("Nomoddiy aktivlarni tasniflash belgilariga nima kirmaydi?", ["Kelib tushish manbasi", "Foydalanish muddati", "Likvidlik darajasi", "Moddiy-ashyoviy shakli (og'irligi, hajmi)"], 3),
       Q("RNA = (F/D) × (D/Q) × (Q/NA) modeli qaysi usul bilan tahlil qilinadi?", ["Zanjirli almashtirish", "Faqat gorizontal tahlil", "Inventarizatsiya", "SWOT"], 0),
     ],
     selfStudy: [
@@ -241,7 +241,7 @@ export const LAYER_A = {
       G("Bir aylanish davomiyligi", "Aylanma mablag'lar bir marta aylanishi uchun kerak bo'lgan kunlar: 360 / Kayl."),
       G("Mablag' bo'shashi", "Aylanish tezlashganda aylanmadan bo'shab chiqadigan mablag': Kunlik tushum × (D0 − D1)."),
       G("O'z aylanma mablag'i (O'AM)", "Joriy aktivlarning o'z va uzoq muddatli manbalar hisobidan moliyalashtirilgan qismi: O'z kapitali + UMM − Uzoq muddatli aktivlar."),
-      G("Ta'minlanganlik koeffitsiyenti", "O'AM ning joriy aktivlarga nisbati; kitobda me'yor ≥ 0,1."),
+      G("Ta'minlanganlik koeffitsiyenti", "O'AM ning joriy aktivlarga nisbati; me'yor ≥ 0,1."),
     ],
     methods: [
       { type: "ordering", id: "t8-order", title: "Turistik firmaning operatsion sikli", instruction: "Turistik firmaning aylanma mablag'lar harakati bosqichlarini tartiblang.", items: ["Mijozdan avans (oldindan to'lov) olish", "Mehmonxona va aviachiptalar uchun hamkorlarga to'lov", "Turni tashkil etish va xizmat ko'rsatish", "Yakuniy hisob-kitob va hujjatlarni yopish", "Debitorlik qarzini undirish", "Pul mablag'larini yangi turlarga yo'naltirish"] },
@@ -250,9 +250,9 @@ export const LAYER_A = {
     tests: [
       Q("Tushum 9 000, AM o'rtacha 3 000 mln. Aylanish koeffitsiyenti?", ["0,33", "3", "6 000", "12"], 1),
       Q("Kayl = 3 bo'lsa, bir aylanish davomiyligi (360 kun)?", ["30 kun", "120 kun", "1 080 kun", "3 kun"], 1),
-      Q("O'z aylanma mablag'i formulasi?", ["Joriy aktivlar − Joriy majburiyatlar", "O'z kapitali + Uzoq muddatli majburiyatlar − Uzoq muddatli aktivlar", "Pul + Debitorlik", "Aktivlar − Passivlar"], 1),
+      Q("O'z aylanma mablag'i formulasi?", ["Joriy aktivlar + Joriy majburiyatlar", "O'z kapitali + Uzoq muddatli majburiyatlar − Uzoq muddatli aktivlar", "Pul + Debitorlik", "Aktivlar − Passivlar"], 1),
       Q("Aylanish davri 72 dan 60 kunga qisqardi, kunlik tushum 30 mln. Bo'shagan mablag'?", ["12", "360", "2 160", "1 800"], 1),
-      Q("Kitobda o'z aylanma mablag'lari bilan ta'minlanganlikning me'yoriy chegarasi?", ["≥ 0,1", "≥ 2", "≤ 0,01", "= 1"], 0),
+      Q("O'z aylanma mablag'lari bilan ta'minlanganlik koeffitsiyentining me'yoriy chegarasi?", ["≥ 0,1", "≥ 2", "≤ 0,01", "= 1"], 0),
       Q("Aylanish tezlashsa, nima bo'ladi?", ["Qo'shimcha mablag' jalb qilish ehtiyoji ortadi", "Mablag' bo'shab chiqadi va samaradorlik oshadi", "Zaxiralar ko'payadi", "Foyda kamayadi"], 1),
     ],
     selfStudy: [
