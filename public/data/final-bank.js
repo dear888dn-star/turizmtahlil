@@ -141,4 +141,39 @@ function selectTests(size) {
   });
 }
 
-export const FINAL_TEST = selectTests(FINAL_TEST_SIZE);
+// ---------- Qiyinlik darajasi: 4 daraja × 125 ta ----------
+// 1 — oson (bilish), 2 — o'rta (tushunish), 3 — qiyin (qo'llash: formula, talqin),
+// 4 — murakkab (tahlil: hisob-kitob, vaziyat). Ball: savol turi + chalg'ituvchi variantlar ishonarliligi;
+// savollar ball bo'yicha tartiblanib, teng 4 guruhga bo'linadi.
+export const LEVELS = [
+  { n: 1, name: "Oson", desc: "Tushuncha va faktni bilish" },
+  { n: 2, name: "O'rta", desc: "Tushunish, ishonarli variantlar orasidan tanlash" },
+  { n: 3, name: "Qiyin", desc: "Qo'llash: formula va talqin" },
+  { n: 4, name: "Murakkab", desc: "Tahlil: hisob-kitob va vaziyatli savollar" },
+];
+const WEAK = /^(Faqat|Hech|Ahamiyatsiz|Nolga|Ikki baravar|Ikki barobar|Xavf yo'q|Bog'liq emas|Tasodifiy|Har doim|Doim|Ta'sir qilmaydi|O'zgarmaydi|Muhim emas)/i;
+const SILLY = /xodim|reklama|ofis|soliq(ni|qa) (bekor|kamayt)|kassa tekshir|inventarizatsiya|mebel/i;
+export function difficultyScore(x) {
+  const q = x.q, o = x.options, d = o.filter((_, j) => j !== x.correct);
+  const nums = (q.match(/\d[\d ]*(?:,\d+)?/g) || []).filter((s) => s.trim().length >= 2 || /[×%]/.test(q));
+  const calc = nums.length >= 2 && /\?|qancha|necha/.test(q) && o.every((s) => /^[−+\-]?[\d ]+(,\d+)?\s*(%|mln|ming|kun|ta|turist|soat|marta)?/.test(s.trim()) || /^\d/.test(s));
+  const formula = !calc && o.filter((s) => /[\/×−+=]/.test(s)).length >= 3;
+  const scen = !calc && (q.length > 85 || /bo'lsa|oshdi|tushdi|kamaydi|o'sdi|Turfirma|firma/.test(q));
+  let s = calc ? 3 : scen ? 2 : formula ? 1.6 : 1;
+  if (calc && (q.match(/\d[\d ]*(?:,\d+)?/g) || []).length >= 4) s += 1;
+  s += (3 - d.filter((v) => WEAK.test(v) || SILLY.test(v)).length) * 0.35;
+  if (o[x.correct].length / Math.max(...d.map((v) => v.length)) > 1.8) s -= 0.4;
+  return s;
+}
+function withLevels(list) {
+  const per = list.length / 4;
+  const ranked = [...list].sort((a, b) => difficultyScore(a) - difficultyScore(b) || a.n - b.n);
+  const lv = new Map(ranked.map((x, i) => [x.id, 1 + Math.floor(i / per)]));
+  // Tartib: avval daraja, so'ng mavzu — 1–125: 1-daraja, 126–250: 2-daraja va h.k.
+  return list
+    .map((x) => ({ ...x, level: lv.get(x.id) }))
+    .sort((a, b) => a.level - b.level || a.topic - b.topic || a.n - b.n)
+    .map((x, i) => ({ ...x, n: i + 1 }));
+}
+
+export const FINAL_TEST = withLevels(selectTests(FINAL_TEST_SIZE));

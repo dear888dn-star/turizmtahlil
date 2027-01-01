@@ -46,3 +46,11 @@ for (const x of numeric) console.log(`   ${x.n}. ${x.q}`);
 console.log(`ℹ️  Mavzular: ${JSON.stringify(byTopic)}; to'g'ri javoblar A/B/C/D: ${pos.join("/")}`);
 console.log(errors ? `\n${errors} ta xato.` : `\n✅ Yakuniy test to'g'ri: ${FINAL_TEST.length} ta savol, hammasi savollar bankidan.`);
 process.exit(errors ? 1 : 0);
+
+// Qiyinlik darajalari: 4 × 125, tartib 1→4, raqamlar ketma-ket
+{
+  const lv = [1, 2, 3, 4].map((l) => FINAL_TEST.filter((x) => x.level === l).length);
+  if (lv.some((c) => c !== FINAL_TEST.length / 4)) { console.log("❌ Darajalar teng emas:", lv); process.exitCode = 1; }
+  if (FINAL_TEST.some((x, i) => x.n !== i + 1 || (i && FINAL_TEST[i - 1].level > x.level))) { console.log("❌ Tartib yoki raqamlash buzilgan"); process.exitCode = 1; }
+  console.log(`ℹ️  Darajalar: ${lv.join(" / ")}`);
+}
