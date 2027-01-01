@@ -57,8 +57,8 @@ export const EXTRA = {
   6: [
     Q("Eskirish va yaroqlilik koeffitsiyentlari yig'indisi nechaga teng?", ["1 (100%)", "0", "2", "Har xil bo'ladi"], 0),
     Q("Chiqib ketish koeffitsiyenti qanday hisoblanadi?", ["Chiqqan AV / Yil oxiridagi AV", "Kiritilgan AV / Yil boshidagi AV", "Eskirish / Boshlang'ich qiymat", "Chiqqan AV / Yil boshidagi AV"], 3),
-    Q("Yangilanish koeffitsiyenti chiqib ketish koeffitsiyentidan yuqori bo'lsa…", ["Asosiy vositalar qisqarmoqda", "Asosiy vositalar kengaymoqda", "Eskirish oshmoqda", "Hech narsa o'zgarmaydi"], 1),
-    Q("Asosiy vositalar rentabelligi qanday aniqlanadi?", ["Foyda / AVning o'rtacha yillik qiymati × 100", "Sotish / Foyda", "AV / Xodimlar soni", "Eskirish / Foyda"], 0),
+    Q("Yangilanish koeffitsiyenti chiqib ketish koeffitsiyentidan yuqori bo'lsa…", ["Asosiy vositalar qisqarmoqda", "Asosiy vositalar kengaymoqda", "Eskirish oshmoqda", "Fond qaytimi albatta oshmoqda"], 1),
+    Q("Asosiy vositalar rentabelligi qanday aniqlanadi?", ["Foyda / AVning o'rtacha yillik qiymati × 100", "Sotish / Foyda", "Tushum / AVning o'rtacha yillik qiymati", "Foyda / Jami aktivlar × 100"], 0),
     Q("Turistik transport korxonasida quvvatdan foydalanish koeffitsiyenti qanday hisoblanadi?", ["Texnik quvvat / Amalda ishlatilgan", "Amalda ishlatilgan o'rindiq-km / Texnik quvvat", "Avtobuslar soni / Haydovchilar soni", "Yoqilg'i / Masofa"], 1),
     Q("Fond qaytimining oshishi nimani bildiradi?", ["AVdan foydalanish samaradorligi pasaygan", "Eskirish oshgan", "Har bir so'm AVga ko'proq xizmat to'g'ri kelmoqda", "AV qiymati oshgan"], 2),
   ],
@@ -99,7 +99,7 @@ export const EXTRA = {
     Q("Turistlardan olingan to'lov qaysi faoliyatga tegishli?", ["Investitsion", "Moliyaviy", "Operatsion", "Hech qaysi"], 2),
     Q("Kreditni qaytarish qaysi oqim?", ["Operatsion kirim", "Moliyaviy chiqim", "Investitsion kirim", "Operatsion chiqim"], 1),
     Q("To'g'ri usulda operatsion pul oqimi qanday tuziladi?", ["Pul tushumlari va to'lovlari bevosita guruhlanadi", "Sof foydadan boshlab tuzatishlar kiritiladi", "Faqat balans asosida", "Faqat soliq hisoboti asosida"], 0),
-    Q("Foyda bo'lsa ham pul yetishmasligining asosiy sababi qaysi?", ["Ustav kapitali katta", "Soliq stavkasi past", "Xodimlar ko'p", "Pulning debitorlik va zaxiralarda “muzlab” qolishi"], 3),
+    Q("Foyda bo'lsa ham pul yetishmasligining asosiy sababi qaysi?", ["Ustav kapitali katta", "Tannarx yuqori", "Amortizatsiya ajratmalari katta", "Pulning debitorlik va zaxiralarda “muzlab” qolishi"], 3),
     Q("Investitsion faoliyatdagi manfiy sof oqim nimani anglatishi mumkin?", ["Korxona zarar ko'rmoqda", "Korxona uzoq muddatli aktivlarga sarmoya kiritmoqda", "Kredit qaytarilmoqda", "Dividend to'lanmoqda"], 1),
   ],
   12: [
@@ -121,7 +121,7 @@ export const EXTRA = {
   14: [
     Q("Foydaning rag'batlantirish funksiyasi nimani bildiradi?", ["Foyda xodimlar va mulkdorlarni samarali ishlashga undaydi", "Foyda soliqni belgilaydi", "Foyda balansni tenglaydi", "Foyda narxni belgilaydi"], 0),
     Q("Yalpi daromad (YD) nimaga teng?", ["c + v", "M + c", "v + m (ish haqi + qo'shimcha mahsulot)", "M × c"], 2),
-    Q("To'rt omilli multiplikativ modelda (M = a × b × c × d) birinchi bo'lib qaysi omil almashtiriladi?", ["Eng kichik omil", "Birinchi (miqdoriy) omil — a", "Oxirgi omil — d", "Tasodifiy omil"], 1),
+    Q("To'rt omilli multiplikativ modelda (M = a × b × c × d) birinchi bo'lib qaysi omil almashtiriladi?", ["Sifat omili — c", "Birinchi (miqdoriy) omil — a", "Oxirgi omil — d", "Ta'siri eng katta bo'lgan omil"], 1),
     Q("Foyda o'sishida sof tushumning ulushi 80% bo'lsa, rentabellikning ulushi necha foiz?", ["80%", "100%", "0%", "20%"], 3),
     Q("Foydaning taqsimlash funksiyasiga misol qaysi?", ["Foydani dividend, rivojlanish va zaxiraga ajratish", "Inventarizatsiya o'tkazish", "Balansni tuzish", "Narx belgilash"], 0),
     Q("Ikkilamchi omillar nimani tavsiflaydi?", ["Faqat soliqni", "Birlamchi omillarni tashkil etuvchi omillarni (guruhlar soni, turistlar, narx va h.k.)", "Faqat amortizatsiyani", "Faqat valyuta kursini"], 1),
@@ -131,16 +131,16 @@ export const EXTRA = {
     Q("Aktivlar aylanishi qanday aniqlanadi?", ["Aktivlar / Tushum", "Sof foyda / Aktivlar", "Sof tushum / Aktivlar", "O'z kapitali / Aktivlar"], 2),
     Q("Moliyaviy leverej (multiplikator) DuPont modelida qanday aniqlanadi?", ["O'z kapitali / Aktivlar", "Aktivlar / O'z kapitali", "Majburiyatlar / Tushum", "Foyda / Kapital"], 1),
     Q("ROS 7,5%, aktivlar aylanishi 0,8, leverej 2 bo'lsa, ROE qancha?", ["10,3%", "6%", "15%", "12%"], 3),
-    Q("Faoliyat rentabelligi qanday hisoblanadi?", ["Sof foyda / Xizmatlar tannarxi × 100", "Tannarx / Tushum", "Foyda / Xodimlar", "Tushum / Foyda"], 0),
+    Q("Faoliyat rentabelligi qanday hisoblanadi?", ["Sof foyda / Xizmatlar tannarxi × 100", "Tannarx / Tushum", "Sof foyda / Sof tushum × 100", "Tushum / Foyda"], 0),
     Q("Mehmonxonada ADR nima?", ["Bandlik darajasi", "Sotilgan bir xonaning o'rtacha narxi", "Xodimlar soni", "Qavatlar soni"], 1),
   ],
   16: [
     Q("Zararsizlik nuqtasi (natural birlikda) qanday hisoblanadi?", ["Doimiy xarajatlar / Bir birlik marjinal daromadi", "Tushum × Doimiy xarajatlar", "O'zgaruvchan xarajat / Narx", "Foyda / Narx"], 0),
-    Q("Zararsizlik tushumi (qiymat usuli) formulasi qaysi?", ["Tushum × O'zgaruvchan xarajat / Md", "Doimiy xarajat − Md", "Tushum × Doimiy xarajatlar / Marjinal daromad", "Md / Tushum"], 2),
+    Q("Zararsizlik tushumi (qiymat usuli) formulasi qaysi?", ["Tushum × O'zgaruvchan xarajat / Md", "Doimiy xarajatlar / Tushum", "Tushum × Doimiy xarajatlar / Marjinal daromad", "Doimiy xarajatlar / Bir birlik marjinal daromadi"], 2),
     Q("Qaysi xarajat doimiy hisoblanadi?", ["Har bir turist uchun ovqat", "Ofis ijarasi va ma'muriy xodimlar maoshi", "Har bir turist uchun muzey chiptasi", "Har bir turist uchun sug'urta"], 1),
     Q("Doimiy xarajatlar oshsa (boshqa shartlar o'zgarmasa), zararsizlik nuqtasi…", ["Pasayadi", "O'zgarmaydi", "Nolga tushadi", "Oshadi"], 3),
-    Q("Maqsadli foyda uchun zarur sotuv hajmi qanday hisoblanadi?", ["(Doimiy xarajatlar + Maqsadli foyda) / Bir birlik Md", "Doimiy xarajatlar / Narx", "Maqsadli foyda / Narx", "Narx × Hajm"], 0),
-    Q("Xavfsizlik zaxirasi qanday hisoblanadi (%)?", ["Zn / Tushum", "(Tushum − Zararsizlik tushumi) / Tushum × 100", "Md / Tushum", "Doimiy / O'zgaruvchan"], 1),
+    Q("Maqsadli foyda uchun zarur sotuv hajmi qanday hisoblanadi?", ["(Doimiy xarajatlar + Maqsadli foyda) / Bir birlik Md", "Doimiy xarajatlar / Narx", "Maqsadli foyda / Narx", "Doimiy xarajatlar / Bir birlik Md"], 0),
+    Q("Xavfsizlik zaxirasi qanday hisoblanadi (%)?", ["Zn / Tushum", "(Tushum − Zararsizlik tushumi) / Tushum × 100", "Md / Tushum", "(Tushum − Zararsizlik tushumi) / Zararsizlik tushumi × 100"], 1),
   ],
   17: [
     Q("Xarajatlar darajasining pasayishi nimani bildiradi?", ["Har bir so'm tushumga kamroq xarajat to'g'ri kelmoqda — samaradorlik oshgan", "Tushum kamaygan", "Zarar oshgan", "Soliq oshgan"], 0),
@@ -155,7 +155,7 @@ export const EXTRA = {
     Q("Ish vaqti fondi (IVF) qanday hisoblanadi?", ["Ishchilar + kunlar + soat", "Ishchilar soni × Kunlar soni × Ish kuni davomiyligi (soat)", "Kunlar / Ishchilar", "Ish haqi / Soat"], 1),
     Q("Qo'nimsizlik koeffitsiyenti qanday aniqlanadi?", ["Qabul qilinganlar / O'rtacha xodimlar", "Barcha ketganlar / Ishchilar", "(O'z xohishi bilan + intizom buzilishi sababli ketganlar) / O'rtacha xodimlar soni", "Ketganlar − Qabul qilinganlar"], 2),
     Q("Ish haqi fondi o'sish sur'ati unumdorlik o'sish sur'atidan yuqori bo'lsa…", ["Samaradorlik oshadi", "Tannarx kamayadi", "Foyda albatta oshadi", "Xizmat tannarxi oshishi xavfi tug'iladi"], 3),
-    Q("Bir xodim unumdorligi = ishchilar ulushi × bir ishchi unumdorligi. Ishchilar ulushi kamaysa (ikkinchi omil o'zgarmasa)…", ["Bir xodim unumdorligi kamayadi", "Oshadi", "O'zgarmaydi", "Ikki baravar oshadi"], 0),
+    Q("Bir xodim unumdorligi = ishchilar ulushi × bir ishchi unumdorligi. Ishchilar ulushi kamaysa (ikkinchi omil o'zgarmasa)…", ["Bir xodim unumdorligi kamayadi", "Oshadi", "O'zgarmaydi", "Aniqlab bo'lmaydi"], 0),
     Q("Kadrlar bilan ta'minlanish qanday hisoblanadi?", ["Rejadagi / Haqiqiy xodimlar", "Haqiqiy xodimlar soni / Rejadagi xodimlar soni × 100", "Ketganlar / Rejadagi", "Ish haqi / Xodimlar"], 1),
   ],
 };

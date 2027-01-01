@@ -165,7 +165,7 @@ export const LAYER_A = {
       Q("A1 guruhiga nima kiradi?", ["Asosiy vositalar", "Pul mablag'lari va qisqa muddatli moliyaviy qo'yilmalar", "Zaxiralar", "Kreditorlik"], 1),
       Q("P4 guruhi nimani anglatadi?", ["Kreditorlik qarzi", "Qisqa muddatli kreditlar", "Uzoq muddatli majburiyatlar", "Doimiy passivlar (xususiy kapital)"], 3),
       Q("Debitorlik 320 dan 510 ga oshdi. O'sish sur'ati qancha?", ["59,4%", "159,4%", "62,7%", "190%"], 1),
-      Q("Xususiy kapital o'sish sur'ati jalb qilingan mablag'lar o'sish sur'atidan yuqori bo'lsa, bu…", ["Moliyaviy barqarorlikning mustahkamlanish belgisi", "Bankrotlik belgisi", "Likvidlikning yomonlashuvi", "Ahamiyatsiz"], 0),
+      Q("Xususiy kapital o'sish sur'ati jalb qilingan mablag'lar o'sish sur'atidan yuqori bo'lsa, bu…", ["Moliyaviy barqarorlikning mustahkamlanish belgisi", "Qarzga qaramlik kuchayishining belgisi", "Likvidlikning yomonlashuvi", "Moliyaviy leverej oshishining belgisi"], 0),
       Q("A.N. Xoliqulovning o'quv qo'llanmasida balans tahlili necha bosqichda tavsiya etiladi?", ["3", "4", "6", "10"], 2),
     ],
     selfStudy: [
