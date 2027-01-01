@@ -53,7 +53,7 @@ export const LAYER_B = {
       Q("Bank kreditini olish qaysi oqim?", ["Operatsion kirim", "Investitsion kirim", "Moliyaviy kirim", "Moliyaviy chiqim"], 2),
       Q("Operatsion +200, investitsion −250, moliyaviy +220 mln. Jami sof pul oqimi?", ["+170", "+670", "−30", "+420"], 0),
       Q("Pul oqimi koeffitsiyenti (kirim/chiqim) 1 dan kichik bo'lsa…", ["Chiqim kirimdan ko'p — pul qoldig'i kamayadi", "Korxona juda foydali", "Investitsiya yo'q", "Ahamiyatsiz"], 0),
-      Q("MHXS (IAS 7) bo'yicha bankdan olingan kredit qaysi faoliyat pul oqimiga kiradi?", ["Operatsion", "Investitsion", "Moliyaviy", "Hech biriga"], 2),
+      Q("Turfirma boshqa kompaniya aksiyalarini sotib oldi. Bu qaysi pul oqimi?", ["Operatsion chiqim", "Investitsion chiqim", "Moliyaviy chiqim", "Moliyaviy kirim"], 1),
       Q("Sof sotish 1 200, real pul tushumi 1 050 mln. Tushish koeffitsiyenti?", ["0,875", "1,14", "150", "0,125"], 0),
     ],
     selfStudy: [
