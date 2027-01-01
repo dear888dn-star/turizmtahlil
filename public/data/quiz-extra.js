@@ -134,7 +134,7 @@ export const EXTRA2 = {
     Q("Pul taqchilligi kutilganda qaysi qaror o'rinli?", ["Debitorlikni undirishni tezlashtirish va qisqa muddatli moliyalashtirishni rejalashtirish", "Barcha zaxirani oshirish", "Dividendni ko'paytirish", "Hech narsa qilmaslik"], 0),
     Q("Bilvosita usulda pul oqimi qaysi ko'rsatkichdan boshlab hisoblanadi?", ["Sof foydadan", "Tushumdan", "Ustav kapitalidan", "Aktivlardan"], 0),
     Q("Pul mablag'lari ortiqcha bo'lsa, qanday qaror maqsadga muvofiq?", ["Qisqa muddatli investitsiya yoki qarzni oldinroq qaytarish", "Pulni kassada saqlash", "Yangi qimmat kredit olish", "Hech narsa qilmaslik"], 0),
-    Q("MHXS (IAS 7) bo'yicha to'langan kredit foizlari qaysi faoliyatda ko'rsatilishi mumkin?", ["Operatsion yoki moliyaviy faoliyatda (hisob siyosatiga ko'ra)", "Faqat investitsion faoliyatda", "Hech qaysi faoliyatda", "Faqat xususiy kapital hisobotida"], 0),
+    Q("Turfirma yangi aksiyalar chiqarib, 200 mln so'm pul jalb qildi. Bu qaysi pul oqimi?", ["Investitsion kirim", "Operatsion kirim", "Moliyaviy kirim", "Moliyaviy chiqim"], 2),
     Q("Foydali korxonada operatsion pul oqimi manfiy bo'lsa, birinchi navbatda nimani tekshirish kerak?", ["Debitorlik va zaxiralar o'sishini", "Dividend to'lovlarini", "Ustav kapitali miqdorini", "Asosiy vositalar sotib olinganini"], 0),
   ],
   12: [
